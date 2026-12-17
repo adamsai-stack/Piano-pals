@@ -25,6 +25,9 @@ export function demoMidi(t) {
 
 /* ---------- activities: one per phase type ---------- */
 
+/** Misses on one round before Pip gently moves on (no stuck states). */
+export const MAX_MISSES = 5;
+
 function find(p, ctx) {
   const hints = p.hints ?? band(ctx.band).findHints;
   const rounds = p.rounds ?? 5;
@@ -51,6 +54,13 @@ function find(p, ctx) {
       ctx.attempt({ target: t, midi, correct: ok, hint: hint() });
       if (!ok) {
         misses++;
+        // Never stuck: after MAX_MISSES Pip shows it and moves on; the round just doesn't count.
+        if (misses >= MAX_MISSES) {
+          round++;
+          misses = 0;
+          if (round >= rounds) return { done: true, score: found, say: 'find.moveOn', result: 'help' };
+          return frame('find.moveOn', { result: 'help', missed: midi });
+        }
         return frame(misses >= 2 ? 'find.help' : (p.missLine ?? 'find.miss'), {
           result: misses >= 2 ? 'help' : 'miss',
           missed: midi,
@@ -70,6 +80,7 @@ function find(p, ctx) {
 function meet(p, ctx) {
   const times = p.times ?? 3;
   let count = 0;
+  let misses = 0;
   const frame = (say, extra = {}) => ({
     say,
     vars: { target: p.target, count },
@@ -83,7 +94,11 @@ function meet(p, ctx) {
     input(midi) {
       const ok = matches(p.target, midi);
       ctx.attempt({ target: p.target, midi, correct: ok, hint: 'glow' });
-      if (!ok) return frame('meet.miss', { result: 'miss', missed: midi });
+      if (!ok) {
+        misses++;
+        if (misses >= MAX_MISSES) return { done: true, say: 'meet.moveOn', result: 'help' };
+        return frame('meet.miss', { result: 'miss', missed: midi });
+      }
       count++;
       if (count >= times) return { done: true, say: 'meet.done', result: 'right' };
       return frame('meet.again', { result: 'right' });
