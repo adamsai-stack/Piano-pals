@@ -21,20 +21,30 @@ Settings → Branches → **Add classic branch protection rule** → Branch name
 
 Settings → General → Pull Requests: tick only **Allow squash merging**.
 
-## 3. Connect Cloudflare Pages (7 min)
+## 3. Connect Cloudflare (5 min)
 
-1. Open **https://dash.cloudflare.com/sign-up** (free plan) or log in.
-2. **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git** (or "Import an existing Git repository").
-   If you only see Workers options, look for the link "Looking to deploy Pages? Get started".
-3. Authorize GitHub for `piano-pals` only, pick the repo, **Begin setup**.
-4. Production branch: `main`. Framework preset: **None**. Build command: leave **empty**. Build output directory:
-   `/` (or leave empty).
-5. **Save and Deploy**. Your live URL is `https://piano-pals-xxx.pages.dev`.
-6. Every PR now gets its own preview URL, posted on the PR by Cloudflare.
+Cloudflare now creates new projects as **Workers** (the old "Pages" screen with "build output directory" and
+"production branch" is gone for most accounts). The repo has a `wrangler.jsonc` that tells Cloudflare what to serve,
+so the Workers flow needs no settings changes.
+
+1. Open **https://dash.cloudflare.com** (free plan) → **Workers & Pages** → **Create application**.
+2. Choose **Import a repository** (Continue with GitHub). Allow access to `piano-pals` only. Pick `piano-pals`.
+3. On "Set up your application", keep the defaults:
+   - Project name: `piano-pals`
+   - Build command: **leave empty**
+   - Deploy command: `npx wrangler deploy`
+   - Non-production branch deploy command: `npx wrangler versions upload` (keep "Builds for non-production branches" on)
+   - Path: `/`
+4. **Create and deploy**. The production branch is the repo's default branch, `main` (Settings → Build → Branch
+   control, if you ever need to check).
+5. The first build of `main` **fails** until PR #1 is merged, because `main` only has the README. That's expected.
+6. Every PR gets a **preview URL**: Cloudflare adds it to the PR's checks (click "Details" on the Cloudflare
+   check), or find it under the project → Deployments. After PR #1 is merged, the live URL is
+   `https://piano-pals.<your-subdomain>.workers.dev`.
 
 ## 4. Put Phase 0 on her iPad (2 min)
 
-1. On the iPad, open the **preview link of PR #1** in Safari, add `/phase0/` if it isn't there.
+1. On the iPad, open the **live URL** (after PR #1 is merged) or PR #1's preview URL in Safari, and add `/phase0/` to the end.
 2. Share → **Add to Home Screen** → Add.
 3. Open it from the Home Screen icon and work through the checks (see PHASE0-FINDINGS.md).
 

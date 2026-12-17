@@ -1,0 +1,12 @@
+// Cloudflare Workers static-assets config. No code runs on Cloudflare: it only serves the files.
+// Every branch build gets a preview URL; main deploys to production.
+{
+  "name": "piano-pals",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+}

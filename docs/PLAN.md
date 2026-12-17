@@ -13,15 +13,15 @@ Each domino falls when the ones it points to have fallen. **Bold** = needs Adam.
 without waiting, logging guesses in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
 ```
- A. Bootstrap repo, CI, Phase 0 page ............ done (local), waiting on A1
- A1. **Create GitHub repo + connect Cloudflare** (15 min, SETUP.md)
+ A. Bootstrap repo, CI, Phase 0 page ............ done (PR #1)
+ A1. Create GitHub repo (done) + **connect Cloudflare, merge PR #1** (SETUP.md)
         │
         ├─► B. **Run Phase 0 checks on her iPad** (45 min now + 2 min in a week)
         │        └─► B2. Findings + decisions (PHASE0-FINDINGS.md) ─┐
         │                                                          │
- C. 3 style directions + 3 Pip designs (Claude, now) ─► C1. **Pick one** ─┐
+ C. Round 1 looks: Pip 3 picked, styles rejected ─► C2. survey + round 2 ─► C3. **Pick one** ─┐
         │                                                          │
- D. Phase 1a stories (BACKLOG.md, done) ─► D1. **Approve** ─► E. Engine: store, lesson engine,
+ D. Phase 1a stories ─► D1. Approved (17 Dec) ─► E. Engine: store, lesson engine,
         │                                               scoring, song player (pure, tested)
  F. Curriculum for the slice + Pip lines (Claude, now) ───────────┤
  G. **Listen to song previews, mark verified** (10 min) ──────────┤
