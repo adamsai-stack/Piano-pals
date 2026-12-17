@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano Pals hub</title>
+<meta name="claude:search" content="Project hub for a children's piano-learning iPad app: what the owner needs to do next, the build plan as a chain of steps, the approved user stories in plain words, decisions made and open assumptions. A readable status page that replaces scattered markdown files.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#15140f);--ink:light-dark(#221d14,#f3eee2);--soft:light-dark(#6b604d,#b9af99);--card:light-dark(#fff,#211f18);--line:light-dark(#ece3cf,#36322a);--sun:#ffd23f;--sun2:light-dark(#fff3c4,#3a3218);--teal:light-dark(#0f8f86,#4fd1c5);--red:#e8413a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--sun);color:#221d14}
+.top .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.top svg{width:96px;height:96px;flex:none}
+h1{font:600 clamp(34px,5vw,48px)/1.05 Fredoka,Nunito,sans-serif;margin:0}
+.top p{margin:6px 0 0;font-weight:700;max-width:60ch}
+h2{font:600 clamp(24px,3vw,30px)/1.15 Fredoka,Nunito,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:2px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+.todo{display:grid;gap:12px}
+.todo div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.todo .n{width:44px;height:44px;border-radius:50%;background:var(--sun);color:#221d14;display:grid;place-items:center;font:600 22px Fredoka,sans-serif}
+.todo .done .n{background:var(--teal);color:#fff}
+.todo b{display:block;font-size:18px}
+.todo span{color:var(--soft)}
+.todo a{color:var(--teal);font-weight:800}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.pill{font-weight:800;font-size:14px;text-align:center;border-radius:999px;padding:6px 8px}
+.pill.done{background:var(--teal);color:#fff}.pill.now{background:var(--sun);color:#221d14}.pill.you{background:var(--red);color:#fff}.pill.later{background:var(--line);color:var(--soft)}
+.step p{margin:0}
+.step small{color:var(--soft);display:block}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.story .id{font-size:13px;color:var(--soft);font-weight:800}
+.story b{display:block;font-size:17px;margin:2px 0 4px}
+.story p{margin:0;color:var(--soft);font-size:15px}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.list li b{margin-right:6px}
+.alt{background:var(--sun2)}
+footer{color:var(--soft);font-size:14px}
+a{color:var(--teal)}
+@media(max-width:560px){.step{grid-template-columns:minmax(0,1fr)}.pill{justify-self:start}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <svg viewBox="-70 -150 150 160" aria-hidden="true"><path d="M-46 -18 Q -86 -8 -88 -40 Q -66 -34 -50 -30Z" fill="#f0b400"/><ellipse cx="0" cy="-50" rx="50" ry="48" fill="#fff6d6"/><ellipse cx="10" cy="-30" rx="28" ry="20" fill="#fff"/><path d="M-36 -26 Q 4 -6 40 -28 L 44 -18 Q 4 6 -38 -14Z" fill="#e8413a"/><path d="M-26 -50 Q -64 -44 -56 -16 Q -32 -20 -14 -36Z" fill="#f0b400"/><line x1="6" y1="-96" x2="6" y2="-140" stroke="#221d14" stroke-width="6" stroke-linecap="round"/><path d="M6 -140 Q 30 -132 26 -112" fill="none" stroke="#221d14" stroke-width="6" stroke-linecap="round"/><ellipse cx="-4" cy="-96" rx="12" ry="9" fill="#221d14" transform="rotate(-20 -4 -96)"/><circle cx="20" cy="-62" r="12" fill="#fff"/><circle cx="23" cy="-62" r="7" fill="#221d14"/><path d="M42 -58 L66 -52 L42 -46Z" fill="#ff7a1c"/></svg>
+  <div><h1>Piano Pals hub</h1><p id="status"></p></div>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#you">For you</a><a href="#plan">Plan</a><a href="#stories">Stories</a><a href="#decisions">Decisions</a><a href="#assumptions">Guesses</a></nav>
+
+<section class="band" id="you"><div class="wrap">
+  <h2>What I need from you</h2>
+  <p class="sub">In order. Everything else I do without waiting.</p>
+  <div class="todo" id="todo"></div>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap">
+  <h2>The plan: five lessons in her hands first</h2>
+  <p class="sub">Phase 1a, "First notes": High and low → Bunny ears → Meet C → Meet D → Meet E (with Hot Cross Buns), all by touch. Then we watch her play and decide what's next.</p>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="stories"><div class="wrap">
+  <h2>Stories you approved</h2>
+  <p class="sub">Each becomes one change you can try on the iPad before it goes live.</p>
+  <div class="stories" id="storylist"></div>
+</div></section>
+
+<section class="band alt" id="decisions"><div class="wrap">
+  <h2>Decisions so far</h2>
+  <ul class="list" id="declist"></ul>
+</div></section>
+
+<section class="band" id="assumptions"><div class="wrap">
+  <h2>My guesses (tell me if any are wrong)</h2>
+  <p class="sub">Reply like "A-003: it's an 88-key piano".</p>
+  <ul class="list" id="asslist"></ul>
+</div></section>
+
+<footer class="band"><div class="wrap">The full versions live in the repo's docs folder on GitHub. This page is the easy-to-read copy.</div></footer>
+
+<script>
+{
+const UPDATED='17 Dec 2026, 03:45 UTC';
+const TODO=[
+ [1,'Create the GitHub repo','Done: Adamsai-stack/piano-pals.'],
+ [1,'Connect Cloudflare','Done.'],
+ [1,'Merge PR #1','Done: Claude merged it at your request. From now on, just say "merge it".'],
+ [0,'Tell me the live address','Cloudflare → Workers & Pages → piano-pals: the address ends in <b>workers.dev</b>. Paste it to me; I\'ll check it works.'],
+ [0,'Run the Phase 0 checks on her iPad (45 min)','Open the address + <b>/phase0/</b> in Safari → Share → Add to Home Screen → open it from the icon → go through the 11 checks → Results → Copy results → paste to me.'],
+ [0,'Listen to the song preview','The audio file I sent earlier. Tell me which songs sound right.'],
+ [0,'Pick a look (round 2)','Coming soon: three smoother styles with Pip 3, after a survey of well-made kids\' apps.'],
+];
+const STEPS=[
+ ['done','Repo, tests, Phase 0 test page','Built and checked automatically on every change.'],
+ ['done','Stories written and approved','Twelve stories for the five-lesson slice.'],
+ ['now','Lesson engine','The rules behind the games: Find it, Echo, songs, stars, passing. No screens yet.'],
+ ['now','Design survey + round 2 looks','The UX agent is studying polished kids\' apps.'],
+ ['you','Phase 0 on her iPad','Sound speed, voice, mic, offline. Tells us what the iPad can do.'],
+ ['you','Pick the look','Then I build the map and lesson screens in it.'],
+ ['later','Screens: map, lessons, Pip','The five lessons, playable by touch.'],
+ ['you','Playtest 1','Watch her play one lesson without helping. Tell me where she gets stuck.'],
+ ['later','Phase 1b','More lessons, stickers, themes, chords under her melody.'],
+ ['later','Phase 2: the mic hears her piano','Needs a 30-minute recording of her piano from you first.'],
+];
+const STORIES=[
+ ['ST-003','Tap to start, Pip says hi','One big button; sound comes back after interruptions.','approved'],
+ ['ST-004','On-screen piano','Big keys light up when tapped; star on middle C; letters on keys.','approved'],
+ ['ST-005','Pip comes alive','Talks, cheers, thinks, hops; waits for the look.','approved · needs look'],
+ ['ST-006','Lessons as short games','Games run in order; closing saves her place.','in progress'],
+ ['ST-007','Find it!','Hints fade from glow to nothing; gentle help, no buzzers.','in progress'],
+ ['ST-008','Echo','Pip plays 2–3 notes, she copies.','in progress'],
+ ['ST-009','Song mode','Next note glows; the song waits for her.','in progress'],
+ ['ST-010','The map','Stepping stones, a lock pops, Pip hops over.','approved · needs look'],
+ ['ST-011','Pip\'s words','Short, kind, specific lines, three versions each.','approved'],
+ ['ST-012','Progress is kept','Saved on the iPad; survives restarts.','approved'],
+ ['ST-013','Works offline, updates itself','Opens without Wi-Fi.','approved'],
+ ['ST-014','Every song test-played','A robot plays each song perfectly and badly.','approved'],
+];
+const DEC=[
+ ['Pip','Pip 3, the yellow songbird with a music-note crest and red scarf. Round-1 styles dropped.'],
+ ['Key names','Knowing C means knowing C anywhere on the piano.'],
+ ['Mic + chords','With the mic on, chords play briefly after each right note so the mic can still hear her.'],
+ ['Passing','Each lesson has its own pass rule; song lessons pass by finishing the song.'],
+ ['One idea per lesson','Finger numbers alone in Lesson 4; steady beat as a warm-up every lesson; Lesson 10 needs 2 stars, not 3.'],
+ ['Slice first','Five lessons first, everything else after watching her play.'],
+ ['Hosting','Cloudflare Workers (free), a preview link for every change. The site is live.'],
+ ['Merging','Claude merges a PR when you say "merge it", once its checks are green.'],
+];
+const ASS=[
+ ['A-001','One child profile for now, ages 4–5 settings.'],
+ ['A-003','Her piano size is unknown, so 61 keys (C2–C7) for now.'],
+ ['A-004','Her iPad has iPadOS 17 or newer.'],
+ ['A-005','The repo is public; no names, photos or recordings ever go in it.'],
+ ['A-006','Key letters on the on-screen keys; colours off.'],
+ ['A-009','Pip is a "she".'],
+];
+const $=id=>document.getElementById(id);
+$('status').textContent=`Updated ${UPDATED}. Now: lesson engine and round 2 looks. Waiting on you: the workers.dev address.`;
+$('todo').innerHTML=TODO.map(([d,t,h],i)=>`<div class="${d?'done':''}"><span class="n">${d?'✓':i+1}</span><span><b>${t}</b><span>${h}</span></span></div>`).join('');
+const LAB={done:'Done',now:'Now (me)',you:'You',later:'Later'};
+$('steps').innerHTML=STEPS.map(([s,t,d])=>`<div class="step"><span class="pill ${s}">${LAB[s]}</span><p><b>${t}</b><small>${d}</small></p></div>`).join('');
+$('storylist').innerHTML=STORIES.map(([id,t,d,s])=>`<div class="story"><span class="id">${id} · ${s}</span><b>${t}</b><p>${d}</p></div>`).join('');
+$('declist').innerHTML=DEC.map(([t,d])=>`<li><b>${t}.</b>${d}</li>`).join('');
+$('asslist').innerHTML=ASS.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join('');
+}
+</script>
+</body>
+</html>
