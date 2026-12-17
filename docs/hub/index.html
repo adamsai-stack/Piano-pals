@@ -91,13 +91,13 @@ a{color:var(--teal)}
 
 <script>
 {
-const UPDATED='17 Dec 2026, 03:35 UTC';
+const UPDATED='17 Dec 2026, 11:18 UTC';
 const TODO=[
  [1,'Create the GitHub repo','Done: Adamsai-stack/piano-pals.'],
  [1,'Connect Cloudflare','Done.'],
  [1,'Merge PR #1','Done: Claude merged it at your request. From now on, just say "merge it".'],
- [0,'Tell me the live address','Cloudflare → Workers & Pages → piano-pals: the address ends in <b>workers.dev</b>. Paste it to me; I\'ll check it works.'],
- [0,'Run the Phase 0 checks on her iPad (45 min)','Open the address + <b>/phase0/</b> in Safari → Share → Add to Home Screen → open it from the icon → go through the 11 checks → Results → Copy results → paste to me.'],
+ [1,'Tell me the live address','Done: <a href="https://piano-pals.edgeboard-aiogo.workers.dev/">piano-pals.edgeboard-aiogo.workers.dev</a>'],
+ [0,'Run the Phase 0 checks on her iPad (45 min)','On the iPad, open <a href="https://piano-pals.edgeboard-aiogo.workers.dev/phase0/">piano-pals.edgeboard-aiogo.workers.dev/phase0/</a> in <b>Safari</b> → Share button → <b>Add to Home Screen</b> → open Piano Pals from the new icon → tap through the 11 checks (each says what to do) → <b>Results</b> → <b>Copy results</b> → paste to me. Sound on, silent switch off.'],
  [0,'Listen to the song preview','The audio file I sent earlier. Tell me which songs sound right.'],
  [0,'Pick a look (round 2)','Open <a href="https://claude.ai/artifact/BcgAH87GMnEVLjohoKgPR5">Piano Pals looks round 2</a>, try the three tabs, then tell me a number (e.g. "1" or "1 with the evening from 2").'],
 ];
@@ -146,7 +146,7 @@ const ASS=[
  ['A-009','Pip is a "she".'],
 ];
 const $=id=>document.getElementById(id);
-$('status').textContent=`Updated ${UPDATED}. Waiting on you: pick a round 2 look, and paste the workers.dev address.`;
+$('status').textContent=`Updated ${UPDATED}. Waiting on you: pick a round 2 look, and run the Phase 0 checks on her iPad.`;
 $('todo').innerHTML=TODO.map(([d,t,h],i)=>`<div class="${d?'done':''}"><span class="n">${d?'✓':i+1}</span><span><b>${t}</b><span>${h}</span></span></div>`).join('');
 const LAB={done:'Done',now:'Now (me)',you:'You',later:'Later'};
 $('steps').innerHTML=STEPS.map(([s,t,d])=>`<div class="step"><span class="pill ${s}">${LAB[s]}</span><p><b>${t}</b><small>${d}</small></p></div>`).join('');
