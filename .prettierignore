@@ -1,0 +1,7 @@
+vendor/
+node_modules/
+coverage/
+tools/out/
+playwright-report/
+test-results/
+package-lock.json

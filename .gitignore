@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+tools/out/
+playwright-report/
+test-results/
+usage/
+.DS_Store

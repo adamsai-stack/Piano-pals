@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Piano Pals Phase 0</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Piano Pals" />
+    <link rel="manifest" href="../manifest.json" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <link rel="icon" href="../assets/icons/icon-192.png" />
+    <link rel="stylesheet" href="phase0.css" />
+  </head>
+  <body>
+    <div id="gate" class="gate">
+      <div class="gate-card">
+        <img src="../assets/icons/icon-192.png" alt="" width="96" height="96" />
+        <h1>Piano Pals: Phase 0 checks</h1>
+        <p>Tests for Adam to run on the iPad. Tap to turn on sound.</p>
+        <button id="start" class="big">Tap to start</button>
+        <p class="small" id="mode"></p>
+      </div>
+    </div>
+
+    <div id="resume" class="gate" hidden>
+      <div class="gate-card">
+        <img src="../assets/icons/icon-192.png" alt="" width="96" height="96" />
+        <h2>Sound took a nap</h2>
+        <p>Audio was interrupted. Tap to wake it up.</p>
+        <button id="resume-btn" class="big">Tap to continue</button>
+      </div>
+    </div>
+
+    <div id="update" class="banner" hidden>New version ready. <button id="reload">Reload</button></div>
+
+    <div class="app">
+      <nav id="nav" aria-label="Checks"></nav>
+      <main id="panel"></main>
+    </div>
+
+    <section class="kbd-wrap" aria-label="Keyboard">
+      <div class="kbd-bar">
+        <span id="status">Sound: off</span>
+        <span class="spacer"></span>
+        <label
+          >Sound
+          <select id="engine">
+            <option value="sampler">Piano samples</option>
+            <option value="simple">Simple synth</option>
+          </select></label
+        >
+        <span id="tap-ms" class="small"></span>
+      </div>
+      <div id="kbd" class="kbd"></div>
+    </section>
+
+    <script src="../vendor/Tone.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
