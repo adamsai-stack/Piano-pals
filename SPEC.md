@@ -28,7 +28,7 @@ Four Claude Code agents live in `.claude/agents/`. Each owns specific files and 
 3. **Approval:** Adam marks it `approved`, or says no. Nothing is built without approval.
 4. **Design:** `piano-teacher` and/or `ux-pip` add the content or design needed. Anything visual gets **2–3 options** for Adam to pick.
 5. **Build:** `tech-lead` builds it on a branch, with tests, and opens a PR.
-6. **Review:** `product-analyst` checks the PR against the acceptance criteria. `piano-teacher`/`ux-pip` check their parts. Adam tries the preview link on the iPad and merges.
+6. **Review:** `product-analyst` checks the PR against the acceptance criteria. `piano-teacher`/`ux-pip` check their parts. Adam tries the preview link on the iPad and merges, or asks Claude Code to merge it.
 7. **Learn:** after release, `product-analyst` reviews the usage summary and playtest notes and proposes the next stories.
 
 **Story format:**
@@ -429,7 +429,7 @@ Plus **3 Pip designs**. Adam picks one of each, or mixes. Later screens follow t
 - Conventional Commits (`feat:`, `fix:`, `content:`, `test:`, `refactor:`, `docs:`, `chore:`).
 - One story per branch and PR. PRs reference the story ID (`ST-012`). Small PRs, under about 400 changed lines where possible.
 - PR template: story ID, what changed, screenshots for UI, test notes, preview link, "tried on iPad? yes/no."
-- **Merging:** CI must be green. **Adam merges.** Claude Code never merges or pushes to `main`. Squash merge.
+- **Merging:** CI must be green. **Adam merges.** Claude Code never pushes to `main`, and merges a PR only when Adam asks for it in chat (D-014). Squash merge.
 - SemVer tags (`v0.1.0` = Phase 1). `CHANGELOG.md` updated per release. The service worker cache name includes the version.
 
 ### 13.3 Branch protection note

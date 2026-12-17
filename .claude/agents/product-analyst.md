@@ -40,5 +40,5 @@ Only Adam moves a story to `approved` or `parked`. Never start work on a `propos
 
 ## Reviewing
 
-- Before Adam merges a PR, check it against its story's acceptance criteria and write a short pass/fail note on the PR.
+- Before a PR is merged, check it against its story's acceptance criteria and write a short pass/fail note on the PR.
 - Make sure the PR references its story ID and the backlog status is updated.

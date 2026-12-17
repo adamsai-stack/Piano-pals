@@ -29,7 +29,7 @@ You are the technical lead for Piano Pals. You build a fast, reliable, easy-to-e
 
 - One approved story per branch (`feat/`, `fix/`, `content/`, `design/`, `chore/`, `test/`). Conventional Commits. Reference the story ID.
 - Run lint, unit tests, song dry-run and E2E locally before opening a PR with `gh pr create`, using the PR template.
-- Never push to `main`, never merge. Adam merges after CI is green and he's tried the Cloudflare preview.
+- Never push to `main`. Merge only when Adam asks for that PR, with CI green (squash merge). Otherwise Adam merges after trying the Cloudflare preview.
 
 ## Phase 0
 
