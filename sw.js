@@ -1,0 +1,65 @@
+// Offline cache. Bump CACHE_VERSION with src/version.js on every release:
+// a changed sw.js is how the iPad learns a new version exists.
+const CACHE_VERSION = '0.0.1';
+const CACHE = `piano-pals-${CACHE_VERSION}`;
+const SAMPLES = [];
+for (let o = 2; o <= 6; o++)
+  for (const n of ['C', 'Ds', 'Fs', 'A']) SAMPLES.push(`assets/samples/salamander/${n}${o}.mp3`);
+SAMPLES.push('assets/samples/salamander/C7.mp3');
+const FILES = [
+  './',
+  'index.html',
+  'manifest.json',
+  'phase0/',
+  'phase0/index.html',
+  'phase0/main.js',
+  'phase0/phase0.css',
+  'src/version.js',
+  'src/audio/notes.js',
+  'src/audio/synth.js',
+  'src/audio/voice.js',
+  'src/audio/mic.js',
+  'src/audio/detect/goertzel.js',
+  'src/audio/detect/onset.js',
+  'src/audio/detect/pitch.js',
+  'src/state/idb.js',
+  'vendor/Tone.js',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
+  'assets/icons/apple-touch-icon.png',
+  ...SAMPLES,
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith('piano-pals-') && k !== CACHE).map((k) => caches.delete(k))),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Cache first (instant, works offline); fall back to the network and keep a copy.
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(
+      (hit) =>
+        hit ||
+        fetch(e.request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
+          return res;
+        }),
+    ),
+  );
+});

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Piano Pals songs",
+  "type": "object",
+  "required": ["schemaVersion", "songs"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "songs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "theme",
+          "world",
+          "ageBand",
+          "source",
+          "status",
+          "keysNeeded",
+          "tempo",
+          "beatsPerBar",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "theme": { "enum": ["nursery", "bible", "christmas", "pip", "family"] },
+          "world": { "type": "integer", "minimum": 1 },
+          "ageBand": { "enum": ["all", "4-5", "6-8"] },
+          "source": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["requested", "transcribed", "verified", "shipped", "parked"] },
+          "keysNeeded": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/note" },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "tempo": { "type": "number", "minimum": 30, "maximum": 220 },
+          "beatsPerBar": { "type": "integer", "minimum": 2, "maximum": 6 },
+          "pickupBeats": { "type": "number", "minimum": 0 },
+          "fingers": { "type": "string" },
+          "noteForReviewer": { "type": "string" },
+          "notes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                { "anyOf": [{ "$ref": "#/definitions/note" }, { "const": "rest" }] },
+                { "$ref": "#/definitions/beats" }
+              ]
+            }
+          },
+          "chords": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                { "type": "string", "pattern": "^[A-G][b#]?(m|7|m7|maj7)?$" },
+                { "$ref": "#/definitions/beats" }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "note": { "type": "string", "pattern": "^[A-G][b#]?[0-8]$" },
+    "beats": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 }
+  }
+}

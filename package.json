@@ -1,0 +1,31 @@
+{
+  "name": "piano-pals",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Free, offline piano-learning web app for kids 4-8.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run --coverage",
+    "songs:check": "node tools/song-dryrun.mjs",
+    "e2e": "playwright test --trace off",
+    "vendor": "node tools/vendor.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tone": "^15.1.22",
+    "vitest": "^5.1.2"
+  }
+}

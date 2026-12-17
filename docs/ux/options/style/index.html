@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano Pals looks</title>
+<meta name="claude:search" content="Three clickable style directions for a children's piano-learning app on iPad: storybook watercolour, bold flat cartoon and layered paper cutout. Each shows a winding stepping-stone level map and a lesson screen with a songbird guide, a speech bubble and a piano keyboard. Below are three designs for the songbird character in different poses. Tap stones and keys to see the bird hop and react.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#17150f);--ink:light-dark(#221d14,#f4eee0);--soft:light-dark(#6b604d,#bdb29b);--card:light-dark(#fff,#24211a);--line:light-dark(#e4dac6,#3a352a);--accent:#0f8f86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-top:clamp(20px,3vw,36px);padding-bottom:8px}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Nunito,sans-serif;margin:0 0 6px}
+header p{margin:0;color:var(--soft);max-width:68ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.tabs button{font:800 16px Nunito,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible,.pipcard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tabs .rec{font-size:13px;background:#ffd23f;color:#221d14;border-radius:999px;padding:2px 8px;margin-left:6px}
+.lead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:10px 0 14px}
+.lead h2{font:800 clamp(24px,3vw,32px)/1.1 Nunito,sans-serif;margin:0}
+.lead p{margin:0;color:var(--soft)}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}}
+.ipad{background:#1d1d1f;border-radius:28px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.ipad svg{display:block;width:100%;height:auto;border-radius:14px;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cap{font-size:14px;color:var(--soft);margin:8px 4px 0}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 8px}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.notes b{display:block;margin-bottom:2px}
+.pips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.pips{grid-template-columns:minmax(0,1fr)}}
+.pipcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.pipcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+.pipcard svg{width:100%;height:auto;display:block;border-radius:14px}
+.pipcard h3{font:800 22px/1.2 Nunito,sans-serif;margin:10px 0 2px}
+.pipcard p{margin:0;color:var(--soft);font-size:15px}
+.mixrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px;color:var(--soft)}
+footer{padding-top:28px;padding-bottom:40px;color:var(--soft);font-size:15px}
+.reply{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 18px;margin-top:22px}
+.reply code{font:700 15px ui-monospace,Menlo,monospace;background:var(--bg);padding:2px 6px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Piano Pals: pick a look</h1>
+  <p>Three style directions for the level map and a lesson screen, at iPad landscape size, plus three designs for Pip. Tap Pip's stone to see the unlock hop. On the lesson screen, try to find D.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="dir">
+    <div class="lead"><h2 id="dname"></h2><p id="dline"></p></div>
+    <div class="mixrow">Pip in these screens: <span id="pipswap"></span></div>
+    <div class="screens">
+      <div><div class="ipad" id="map"></div><p class="cap">Level map. Tap Pip's stone: the next lock pops and Pip hops over.</p></div>
+      <div><div class="ipad" id="lesson"></div><p class="cap">Lesson: "Find D!" Tap the keys. Misses get a hint, never a buzzer.</p></div>
+    </div>
+    <div class="notes" id="dnotes"></div>
+  </section>
+
+  <section style="margin-top:36px">
+    <div class="lead"><h2>Pip, three ways</h2><p>Tap a card to use that Pip in the screens above. Each shows idle, cheering and bedtime.</p></div>
+    <div class="pips" id="pips"></div>
+  </section>
+
+  <div class="reply">
+    <b>How to answer:</b> say for example <code>B + Pip 3</code>, or mix: <code>B, with paper shadows, Pip 1</code>.
+    ux-pip recommends <b>B (Bold cartoon) with Pip 3</b>: clearest for a 5-year-old, biggest tap targets, cheapest to animate smoothly on an iPad, and Pip 3's note-shaped crest ties her to music.
+  </div>
+</div></main>
+<footer class="band"><div class="wrap">Mockups only: placeholder drawings, no real lesson logic. Kid-facing text is spoken by Pip; words shown here are for grown-ups.</div></footer>
+
+<script>
+{
+const W=1180,H=820;
+const DIRS=[
+ {id:'A',name:'A · Storybook',line:'Soft painted textures, rounded shapes, warm morning colours.',
+  font:"'Baloo 2'",sky:['#fde7c4','#fff6e6'],hills:['#c9dd9e','#a9cb84','#8ab86e'],path:'#f4e3bf',stone:'#efe0bd',stoneDone:'#f8d77a',cur:'#ffcf5a',lock:'#cfc6b4',ink:'#4a3b28',ow:0,oc:'none',shadow:'soft',tex:true,
+  kb:'#4a3b28',glow:'#ffcf5a',bar:'#fff3dc',barInk:'#7a5a2a',accent:'#e98a3c',barn:'#d9674e',
+  notes:[['Feels','Calm and cosy, like a picture book at bedtime.'],['Good for','Evening theme and lullabies; gentle for a shy beginner.'],['Watch out','Texture filters cost frame rate on older iPads; lower contrast for tap targets.']]},
+ {id:'B',name:'B · Bold cartoon',line:'Flat bright colours, thick outlines, big friendly shapes.',rec:true,
+  font:'Fredoka',sky:['#7fd4ff','#c9efff'],hills:['#8fe35f','#62cc3f','#3fb02b'],path:'#fff4c9',stone:'#ffffff',stoneDone:'#ffd23f',cur:'#ffd23f',lock:'#c8ccd8',ink:'#1f2340',ow:6,oc:'#1f2340',shadow:'flat',tex:false,
+  kb:'#1f2340',glow:'#ffd23f',bar:'#ffffff',barInk:'#1f2340',accent:'#ff5b5b',barn:'#ff5b5b',
+  notes:[['Feels','Like a good kids\' TV show: loud, happy, obvious.'],['Good for','Pre-readers: every button reads at a glance; flat shapes animate at 60fps.'],['Watch out','Can feel busy; evening theme needs a softer palette.']]},
+ {id:'C',name:'C · Paper cutout',line:'Layered paper, gentle shadows, a crafty hand-made feel.',
+  font:"'Patrick Hand'",sky:['#efe3cf','#f7efe2'],hills:['#a9cfa9','#86b98d','#679f74'],path:'#fbf6ea',stone:'#fbf6ea',stoneDone:'#f4c95d',cur:'#f4c95d',lock:'#cbbfa9',ink:'#3b3226',ow:0,oc:'none',shadow:'paper',tex:'paper',
+  kb:'#3b3226',glow:'#f4c95d',bar:'#fbf6ea',barInk:'#3b3226',accent:'#e2725b',barn:'#d36a52',
+  notes:[['Feels','Hand-made and warm, like a craft table.'],['Good for','Seasonal themes (paper snowflakes, Easter eggs) and sticker book.'],['Watch out','Shadows on many layers cost performance; needs care to stay crisp.']]},
+];
+const PIPS=[
+ {id:1,name:'Pip 1 · Puff',line:'A round teal puffball with a big eye. Simplest to animate; very toddler-friendly.'},
+ {id:2,name:'Pip 2 · Robin',line:'A blue robin with a warm orange chest and long tail. A bit more grown-up, good for 6–8 later.'},
+ {id:3,name:'Pip 3 · Note',line:'A yellow songbird whose crest is a music note, with a red scarf. Ties her to "finding her songs".'},
+];
+let dir=1,pipId=3;
+const map={cur:4,stars:[3,2,3,1]};
+const lesson={lit:null,pose:'talk',line:'Find D!',found:false,misses:0};
+
+/* ---------- helpers ---------- */
+const att=o=>Object.entries(o).map(([k,v])=>`${k}="${v}"`).join(' ');
+const S=()=>DIRS[dir];
+const stroke=(s,w)=>s.ow?`stroke="${s.oc}" stroke-width="${w??s.ow}" stroke-linejoin="round" stroke-linecap="round"`:'';
+const shade=(s)=>s.shadow==='paper'?'filter="url(#ds)"':'';
+function under(s,cx,cy,rx){ // ground shadow
+  if(s.shadow==='flat')return `<ellipse cx="${cx+6}" cy="${cy+8}" rx="${rx}" ry="${rx*0.28}" fill="#1f2340" opacity=".22"/>`;
+  if(s.shadow==='soft')return `<ellipse cx="${cx}" cy="${cy+6}" rx="${rx*1.05}" ry="${rx*0.3}" fill="#6a4b20" opacity=".16" filter="url(#blur)"/>`;
+  return '';
+}
+function defs(s){
+  return `<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.sky[0]}"/><stop offset="1" stop-color="${s.sky[1]}"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="ds" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#3b2a10" flood-opacity=".28"/></filter>
+  <filter id="tex"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .55 0"/></filter>
+  <filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 .6  0 0 0 .35 0"/></filter>
+  <filter id="glowf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>`;
+}
+function texture(s){
+  if(s.tex===true)return `<rect width="${W}" height="${H}" filter="url(#wash)" opacity=".5" pointer-events="none"/><rect width="${W}" height="${H}" filter="url(#tex)" opacity=".16" pointer-events="none"/>`;
+  if(s.tex==='paper')return `<rect width="${W}" height="${H}" filter="url(#tex)" opacity=".12" pointer-events="none"/>`;
+  return '';
+}
+function hills(s,y0){
+  const [a,b,c]=s.hills;
+  return `<path d="M0 ${y0} C 260 ${y0-90} 480 ${y0-40} 640 ${y0-10} S 1000 ${y0-120} ${W} ${y0-60} V ${H} H 0Z" fill="${a}" ${stroke(s,4)} ${shade(s)}/>
+  <path d="M0 ${y0+90} C 300 ${y0+10} 560 ${y0+80} 780 ${y0+50} S 1060 ${y0+10} ${W} ${y0+40} V ${H} H 0Z" fill="${b}" ${stroke(s,4)} ${shade(s)}/>
+  <path d="M0 ${y0+210} C 260 ${y0+160} 600 ${y0+230} ${W} ${y0+170} V ${H} H 0Z" fill="${c}" ${stroke(s,4)} ${shade(s)}/>`;
+}
+function cloud(s,x,y,k=1){
+  return `<g transform="translate(${x} ${y}) scale(${k})" ${shade(s)}><path d="M0 30 a24 24 0 0 1 30 -26 a32 32 0 0 1 58 6 a22 22 0 0 1 26 20 z" fill="#fff" ${stroke(s,4)} opacity="${s.id==='A'?.85:1}"/></g>`;
+}
+function sun(s,x,y){
+  const rays=s.id==='B'?Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<line x1="${x+Math.cos(a)*58}" y1="${y+Math.sin(a)*58}" x2="${x+Math.cos(a)*76}" y2="${y+Math.sin(a)*76}" stroke="${s.oc}" stroke-width="6" stroke-linecap="round"/>`}).join(''):'';
+  return `${rays}<circle cx="${x}" cy="${y}" r="44" fill="${s.id==='C'?'#f6c85f':'#ffd45c'}" ${stroke(s)} ${shade(s)}/>${s.id==='A'?`<circle cx="${x}" cy="${y}" r="70" fill="#ffd45c" opacity=".25" filter="url(#glowf)"/>`:''}`;
+}
+function barn(s,x,y){
+  return `<g transform="translate(${x} ${y})" ${shade(s)}>${under(s,60,96,70)}
+  <path d="M0 40 L60 0 L120 40 V 96 H 0 Z" fill="${s.barn}" ${stroke(s,5)}/>
+  <path d="M-8 44 L60 -6 L128 44" fill="none" stroke="${s.id==='B'?s.oc:'#fff'}" stroke-width="${s.id==='B'?6:5}" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="52" width="44" height="44" fill="#fff" ${stroke(s,4)}/><path d="M38 52 L82 96 M82 52 L38 96" stroke="${s.barn}" stroke-width="5"/></g>`;
+}
+function tree(s,x,y,k=1){
+  return `<g transform="translate(${x} ${y}) scale(${k})" ${shade(s)}>${under(s,0,0,40)}<rect x="-8" y="-50" width="16" height="50" rx="4" fill="#9a6b44" ${stroke(s,4)}/><circle cx="0" cy="-80" r="44" fill="${s.hills[2]}" ${stroke(s,5)}/><circle cx="-14" cy="-92" r="14" fill="#fff" opacity=".18"/></g>`;
+}
+function flower(s,x,y,c){
+  return `<g transform="translate(${x} ${y})"><line x1="0" y1="0" x2="0" y2="-22" stroke="${s.id==='B'?s.oc:'#5f8f4a'}" stroke-width="4"/>${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*9}" cy="${-30+Math.sin(a*Math.PI/180)*9}" r="7" fill="${c}" ${stroke(s,3)}/>`).join('')}<circle cx="0" cy="-30" r="5" fill="#ffd23f" ${stroke(s,2)}/></g>`;
+}
+const star=(x,y,r,fill,s)=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p.push(`${(x+Math.cos(a)*rr).toFixed(1)},${(y+Math.sin(a)*rr).toFixed(1)}`)}return `<polygon points="${p.join(' ')}" fill="${fill}" ${s.ow?`stroke="${s.oc}" stroke-width="3" stroke-linejoin="round"`:`stroke="#b88a1a" stroke-width="1.5"`}/>`};
+
+/* ---------- Pip ---------- */
+function pip(id,s,pose='idle',k=1){
+  const o=s.ow?`stroke="${s.oc}" stroke-width="${Math.max(3,s.ow*.8)}" stroke-linejoin="round"`:'';
+  const happy=pose==='cheer';
+  const eye=(x,y,r)=>happy?`<path d="M${x-r} ${y+2} Q ${x} ${y-r*1.2} ${x+r} ${y+2}" fill="none" stroke="#1d1a16" stroke-width="5" stroke-linecap="round"/>`
+    :pose==='sleep'?`<path d="M${x-r} ${y} Q ${x} ${y+r} ${x+r} ${y}" fill="none" stroke="#1d1a16" stroke-width="4" stroke-linecap="round"/>`
+    :`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${o}/><circle cx="${x+r*.25}" cy="${y+(pose==='think'?-r*.35:0)}" r="${r*.58}" fill="#1d1a16"/><circle cx="${x+r*.45}" cy="${y-r*.3}" r="${r*.18}" fill="#fff"/>`;
+  const beakOpen=pose==='talk'||happy;
+  const cap=pose==='sleep'?`<path d="M-30 -96 Q 4 -142 44 -100 Q 6 -106 -30 -96Z" fill="#7d8de8" ${o}/><circle cx="50" cy="-98" r="9" fill="#fff" ${o}/>`:'';
+  const zz=pose==='sleep'?`<text x="60" y="-120" font-family="Nunito" font-weight="800" font-size="26" fill="${s.ink}">z z</text>`:'';
+  const q=pose==='think'?`<text x="52" y="-112" font-family="Nunito" font-weight="800" font-size="34" fill="${s.ink}">?</text>`:'';
+  let body='';
+  if(id===1){
+    const wing=happy?`<path d="M-44 -50 Q -86 -100 -60 -112 Q -40 -80 -24 -58Z" fill="#1d958a" ${o}/><path d="M40 -52 Q 84 -98 60 -112 Q 44 -82 26 -60Z" fill="#1d958a" ${o}/>`:`<path d="M-30 -48 Q -66 -40 -56 -14 Q -34 -18 -18 -34Z" fill="#1d958a" ${o}/>`;
+    body=`<path d="M-50 -10 Q -80 -6 -82 -32 Q -62 -30 -48 -24Z" fill="#1d958a" ${o}/>
+    <ellipse cx="0" cy="-50" rx="54" ry="50" fill="#2bb3a8" ${o}/><ellipse cx="10" cy="-34" rx="32" ry="26" fill="#ffe7a6"/>
+    ${wing}<path d="M-6 -98 Q 0 -122 14 -100 Q 18 -118 28 -96" fill="none" stroke="#1d958a" stroke-width="7" stroke-linecap="round"/>
+    ${eye(20,-62,13)}
+    ${beakOpen?`<path d="M44 -56 L66 -54 L46 -48Z M46 -46 L62 -42 L44 -40Z" fill="#ff9f1c" ${o}/>`:`<path d="M44 -56 L68 -50 L44 -44Z" fill="#ff9f1c" ${o}/>`}
+    <circle cx="34" cy="-42" r="7" fill="#ff8fa3" opacity=".55"/>`;
+  }else if(id===2){
+    const wing=happy?`<path d="M-20 -74 Q -78 -130 -46 -136 Q -28 -104 -6 -80Z" fill="#2f63c9" ${o}/>`:`<path d="M-34 -70 Q -74 -60 -66 -28 Q -36 -34 -16 -52Z" fill="#2f63c9" ${o}/>`;
+    body=`<path d="M-46 -40 L-98 -20 L-92 -6 L-44 -22Z" fill="#2f63c9" ${o}/>
+    <ellipse cx="0" cy="-56" rx="50" ry="44" fill="#4a86f0" ${o} transform="rotate(-12 0 -56)"/>
+    <path d="M4 -94 Q 46 -86 46 -50 Q 40 -20 8 -16 Q 26 -50 4 -94Z" fill="#ff8a3d"/>
+    ${wing}<path d="M-4 -98 Q 4 -116 16 -100" fill="none" stroke="#2f63c9" stroke-width="6" stroke-linecap="round"/>
+    ${eye(22,-76,11)}
+    ${beakOpen?`<path d="M40 -76 L62 -74 L42 -68Z M42 -66 L58 -62 L40 -60Z" fill="#3a2a1a" ${o}/>`:`<path d="M40 -76 L64 -70 L40 -64Z" fill="#3a2a1a" ${o}/>`}`;
+  }else{
+    const wing=happy?`<path d="M-40 -56 Q -90 -100 -62 -116 Q -42 -86 -22 -64Z" fill="#f0b400" ${o}/><path d="M38 -58 Q 80 -102 58 -116 Q 42 -88 22 -66Z" fill="#f0b400" ${o}/>`:`<path d="M-26 -50 Q -64 -44 -56 -16 Q -32 -20 -14 -36Z" fill="#f0b400" ${o}/>`;
+    body=`<path d="M-46 -18 Q -86 -8 -88 -40 Q -66 -34 -50 -30Z" fill="#f0b400" ${o}/>
+    <ellipse cx="0" cy="-50" rx="50" ry="48" fill="#ffd23f" ${o}/><ellipse cx="10" cy="-30" rx="28" ry="20" fill="#fff3c4"/>
+    <path d="M-36 -26 Q 4 -6 40 -28 L 44 -18 Q 4 6 -38 -14Z" fill="#e8413a" ${o}/><path d="M-30 -18 L -44 14 L -26 12 L -18 -12Z" fill="#e8413a" ${o}/>
+    ${wing}
+    <g ${o}><line x1="6" y1="-96" x2="6" y2="-140" stroke="#1d1a16" stroke-width="6" stroke-linecap="round"/><path d="M6 -140 Q 30 -132 26 -112" fill="none" stroke="#1d1a16" stroke-width="6" stroke-linecap="round"/><ellipse cx="-4" cy="-96" rx="12" ry="9" fill="#1d1a16" transform="rotate(-20 -4 -96)"/></g>
+    ${eye(20,-62,12)}
+    ${beakOpen?`<path d="M42 -58 L64 -56 L44 -50Z M44 -48 L60 -44 L42 -42Z" fill="#ff7a1c" ${o}/>`:`<path d="M42 -58 L66 -52 L42 -46Z" fill="#ff7a1c" ${o}/>`}
+    <circle cx="32" cy="-40" r="6" fill="#ff8fa3" opacity=".55"/>`;
+  }
+  const feet=`<path d="M-14 -4 v8 M-20 6 h12 M12 -4 v8 M6 6 h12" stroke="#e88a1a" stroke-width="5" stroke-linecap="round"/>`;
+  return `<g transform="scale(${k})" ${s.shadow==='paper'?'filter="url(#ds)"':''}>${under(s,0,4,46)}${feet}${body}${cap}${zz}${q}</g>`;
+}
+
+/* ---------- map ---------- */
+const STONES=[[230,700],[470,650],[700,700],[930,610],[780,480],[520,450],[290,390],[400,260],[660,225],[900,160]];
+function pathD(pts){
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=` C ${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6}, ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6}, ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+function icon(s,kind,x,y){
+  const b=`<rect x="${x-46}" y="${y-46}" width="92" height="92" rx="24" fill="${s.bar}" ${s.ow?`stroke="${s.oc}" stroke-width="5"`:''} ${shade(s)}/>`;
+  const ink=s.barInk;
+  const g={
+    book:`<path d="M${x-28} ${y-22} q 14 -8 28 0 v 44 q -14 -8 -28 0Z M${x} ${y-22} q 14 -8 28 0 v 44 q -14 -8 -28 0Z" fill="${s.accent}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`,
+    garden:`<line x1="${x}" y1="${y+28}" x2="${x}" y2="${y-4}" stroke="#3fa34d" stroke-width="5"/><path d="M${x} ${y+12} q -18 -4 -20 -18 q 16 0 20 12" fill="#5fd068" stroke="${ink}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*11}" cy="${y-16+Math.sin(a*Math.PI/180)*11}" r="9" fill="#ff8fb1" stroke="${ink}" stroke-width="3"/>`).join('')}<circle cx="${x}" cy="${y-16}" r="6" fill="#ffd23f"/>`,
+    sticker:`${star(x,y,30,'#ffd23f',s)}<path d="M${x+14} ${y+18} l 12 12" stroke="${ink}" stroke-width="4"/>`,
+    concert:`<path d="M${x-30} ${y-28} h60 v56 h-60z" fill="#fff" stroke="${ink}" stroke-width="4"/><path d="M${x-30} ${y-28} q 10 30 0 56 h 22 q -16 -28 -2 -56z M${x+30} ${y-28} q -10 30 0 56 h -22 q 16 -28 2 -56z" fill="#e8413a" stroke="${ink}" stroke-width="3"/>`,
+  }[kind];
+  return `<g data-act="noop">${b}${g}</g>`;
+}
+function drawMap(){
+  const s=S(),cur=map.cur;
+  let out=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${s.font},Nunito,sans-serif" role="img" aria-label="${s.name} level map">${defs(s)}
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>${sun(s,1040,110)}${cloud(s,120,90,1.1)}${cloud(s,560,60,.8)}
+  ${hills(s,330)}${barn(s,990,330)}${tree(s,140,560,1)}${tree(s,1090,690,.8)}
+  ${[[90,790,'#ff8fb1'],[350,780,'#ffd23f'],[600,795,'#b28cff'],[1000,800,'#ff8fb1'],[150,440,'#ffd23f'],[640,350,'#ff8fb1']].map(f=>flower(s,...f)).join('')}
+  <path d="${pathD(STONES)}" fill="none" stroke="${s.id==='B'?s.oc:'#b99c6a'}" stroke-width="${s.id==='B'?60:54}" stroke-linecap="round" opacity="${s.id==='A'?.18:1}" ${s.id==='A'?'filter="url(#blur)"':''}/>
+  <path d="${pathD(STONES)}" fill="none" stroke="${s.path}" stroke-width="46" stroke-linecap="round" ${s.shadow==='paper'?'filter="url(#ds)"':''}/>
+  ${s.id==='C'?`<path d="${pathD(STONES)}" fill="none" stroke="#b9a37c" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round"/>`:''}`;
+  STONES.forEach(([x,y],i)=>{
+    const done=i<cur,isCur=i===cur,locked=i>cur;
+    const r=isCur?54:46;
+    const fill=locked?s.lock:done?s.stoneDone:s.stone;
+    out+=`<g ${isCur?'data-act="hop"':''} transform="translate(${x} ${y})" class="${locked&&i===cur+1?'nextlock':''}">${under(s,0,14,r)}
+      ${isCur&&s.id!=='B'?`<circle r="${r+16}" fill="${s.cur}" opacity=".45" filter="url(#glowf)"/>`:''}
+      ${isCur&&s.id==='B'?`<circle r="${r+12}" fill="none" stroke="${s.cur}" stroke-width="10"/>`:''}
+      <ellipse rx="${r}" ry="${r*.72}" fill="${fill}" ${stroke(s,5)} ${shade(s)}/>
+      ${s.id==='A'?`<ellipse rx="${r*.7}" ry="${r*.4}" cy="${-r*.12}" fill="#fff" opacity=".28"/>`:''}
+      ${done?[-1,0,1].map(k=>star(k*24,-4+(k?4:-6),13,k+1<map.stars[i]+0.5&&(k+2)<=map.stars[i]+1?'#ffd23f':'#fff8',s)).join(''):''}
+      ${locked?`<g transform="translate(0 -4)"><path d="M-11 -6 v-8 a11 11 0 0 1 22 0 v8" fill="none" stroke="${s.ink}" stroke-width="5" opacity=".55"/><rect x="-16" y="-6" width="32" height="24" rx="6" fill="${s.ink}" opacity=".55"/></g>`:''}
+      ${isCur?`<text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="${s.ink}" opacity=".0">.</text>`:''}
+    </g>`;
+  });
+  const [px,py]=STONES[cur];
+  out+=`<g id="mpip" transform="translate(${px} ${py-18})" data-act="hop">${pip(pipId,s,'idle',.85)}</g>`;
+  // bottom bar + gear + profile
+  out+=`<g>${['book','garden','sticker','concert'].map((k,i)=>icon(s,k,400+i*126,760)).join('')}</g>
+  <g transform="translate(1120 54)"><circle r="30" fill="${s.bar}" ${s.ow?`stroke="${s.oc}" stroke-width="4"`:''} ${shade(s)} opacity=".9"/><circle r="10" fill="none" stroke="${s.barInk}" stroke-width="6"/>${[0,1,2,3,4,5].map(i=>`<rect x="-4" y="-22" width="8" height="10" rx="2" fill="${s.barInk}" transform="rotate(${i*60})"/>`).join('')}</g>
+  <g transform="translate(56 54)"><circle r="34" fill="#fff" ${stroke(s,5)} ${shade(s)}/><circle cy="-4" r="16" fill="#c98b5b"/><circle cx="-10" cy="-16" r="8" fill="#c98b5b"/><circle cx="10" cy="-16" r="8" fill="#c98b5b"/><circle cx="-5" cy="-6" r="3" fill="#1d1a16"/><circle cx="5" cy="-6" r="3" fill="#1d1a16"/><ellipse cy="2" rx="6" ry="4" fill="#7a4a2a"/><text y="58" text-anchor="middle" font-size="0">.</text></g>
+  ${texture(s)}</svg>`;
+  document.getElementById('map').innerHTML=out;
+}
+
+/* ---------- lesson ---------- */
+const KEYS=['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5'];
+const BLACK=[[0,'C#4'],[1,'D#4'],[3,'F#4'],[4,'G#4'],[5,'A#4'],[7,'C#5'],[8,'D#5']];
+const KX=40,KW=110,KY=560,KH=250;
+function drawLesson(){
+  const s=S();
+  const lit=lesson.lit;
+  let out=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${s.font},Nunito,sans-serif" role="img" aria-label="${s.name} lesson screen">${defs(s)}
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>${cloud(s,820,120,.9)}${cloud(s,380,70,.6)}
+  <path d="M0 400 C 300 330 700 390 ${W} 340 V 560 H 0Z" fill="${s.hills[0]}" ${stroke(s,4)} ${shade(s)}/>
+  <path d="M0 470 C 360 420 820 480 ${W} 440 V 560 H 0Z" fill="${s.hills[1]}" ${stroke(s,4)} ${shade(s)}/>
+  ${tree(s,1080,470,.7)}${flower(s,700,520,'#ff8fb1')}${flower(s,760,530,'#ffd23f')}`;
+  // top bar
+  const btn=(x,inner)=>`<g transform="translate(${x} 58)"><circle r="36" fill="${s.bar}" ${s.ow?`stroke="${s.oc}" stroke-width="5"`:''} ${shade(s)}/>${inner}</g>`;
+  out+=btn(60,`<path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="${s.barInk}" stroke-width="7" stroke-linecap="round"/>`);
+  out+=btn(1120,`<path d="M-4 -16 a14 14 0 0 1 18 14 q 0 8 -8 12 q -6 3 -6 10 a6 6 0 0 1 -12 0" fill="none" stroke="${s.barInk}" stroke-width="6" stroke-linecap="round"/><path d="M-2 -4 a4 4 0 0 1 8 0" fill="none" stroke="${s.barInk}" stroke-width="5" stroke-linecap="round"/>`);
+  const phases=6,curPh=3;
+  for(let i=0;i<phases;i++){const x=W/2+(i-(phases-1)/2)*46;out+=`<circle cx="${x}" cy="58" r="${i===curPh?15:11}" fill="${i<curPh?s.accent:i===curPh?s.glow:s.bar}" ${s.ow?`stroke="${s.oc}" stroke-width="4"`:`stroke="${s.ink}" stroke-opacity=".25" stroke-width="2"`}/>`}
+  // Pip + bubble
+  out+=`<g data-act="pip" transform="translate(220 400)">${pip(pipId,s,lesson.pose,1.55)}</g>`;
+  const bx=380,by=150,bw=520,bh=150;
+  out+=`<g ${shade(s)}><path d="M${bx} ${by+24} q0 -24 24 -24 h${bw-48} q24 0 24 24 v${bh-48} q0 24 -24 24 h${-(bw-48)-24+90} l-60 46 l14 -46 h-${30} q-24 0 -24 -24z" fill="#fff" ${s.ow?`stroke="${s.oc}" stroke-width="5"`:`stroke="${s.ink}" stroke-opacity=".15" stroke-width="2"`}/></g>
+  <g transform="translate(${bx+52} ${by+bh/2})"><path d="M-14 -10 h10 l14 -12 v44 l-14 -12 h-10z" fill="${s.accent}"/><path d="M18 -10 q10 10 0 20 M26 -18 q18 18 0 36" fill="none" stroke="${s.accent}" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="${bx+100}" y="${by+bh/2+16}" font-size="${lesson.line.length>22?34:52}" font-weight="700" fill="${s.ink}">${lesson.line}</text>`;
+  // staff + mini-map
+  out+=`<g opacity=".85">${[0,1,2,3,4].map(i=>`<line x1="560" x2="1140" y1="${470+i*12}" y2="${470+i*12}" stroke="${s.ink}" stroke-width="2" opacity=".5"/>`).join('')}
+  ${lesson.played?.slice(-6).map((n,i)=>{const step=['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5'].indexOf(n);const y=530-step*6;return `<ellipse cx="${620+i*80}" cy="${y}" rx="11" ry="8" fill="${s.ink}" transform="rotate(-20 ${620+i*80} ${y})"/>${step===0?`<line x1="${604+i*80}" x2="${636+i*80}" y1="530" y2="530" stroke="${s.ink}" stroke-width="2"/>`:''}`}).join('')??''}</g>
+  <g transform="translate(40 500)"><rect width="300" height="34" rx="8" fill="${s.bar}" ${s.ow?`stroke="${s.oc}" stroke-width="3"`:''} opacity=".95"/>${Array.from({length:36},(_,i)=>`<line x1="${8+i*8.1}" x2="${8+i*8.1}" y1="6" y2="28" stroke="${s.ink}" stroke-width="1.5" opacity=".35"/>`).join('')}<rect x="${8+8.1*14}" y="2" width="${8.1*10}" height="30" rx="6" fill="none" stroke="${s.accent}" stroke-width="4"/></g>`;
+  // keyboard
+  out+=`<rect x="0" y="${KY-14}" width="${W}" height="${H-KY+14}" fill="${s.kb}"/>`;
+  KEYS.forEach((k,i)=>{
+    const x=KX+i*KW,isLit=lit===k,target=k==='D4'&&!lesson.found&&lesson.misses>=2;
+    const col=isLit?(k==='D4'?s.glow:'#ffe4b8'):'#fff';
+    out+=`<g data-key="${k}"><rect x="${x+3}" y="${KY}" width="${KW-6}" height="${KH}" rx="12" fill="${col}" ${s.ow?`stroke="${s.oc}" stroke-width="4"`:''}/>
+      ${target?`<rect x="${x+10}" y="${KY+8}" width="${KW-20}" height="${KH-16}" rx="10" fill="none" stroke="${s.glow}" stroke-width="10"/>`:''}
+      <text x="${x+KW/2}" y="${KY+KH-30}" text-anchor="middle" font-size="40" font-weight="700" fill="${s.ink}" opacity=".75">${k[0]}</text>
+      ${k==='C4'?star(x+KW/2,KY+KH-90,14,'#ffd23f',s):''}</g>`;
+  });
+  BLACK.forEach(([i,k])=>{const x=KX+(i+1)*KW-34;out+=`<g data-key="${k}"><rect x="${x}" y="${KY}" width="68" height="${KH*.6}" rx="10" fill="${lit===k?'#7a6a5a':'#1d1a16'}" ${s.ow?`stroke="${s.oc}" stroke-width="4"`:''}/></g>`});
+  out+=texture(s)+'</svg>';
+  document.getElementById('lesson').innerHTML=out;
+}
+
+/* ---------- sound (tap only) ---------- */
+let ac;
+function tone(note){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const m=/([A-G])(#?)(\d)/.exec(note),midi=12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);
+    const f=440*2**((midi-69)/12),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+1.2);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3);
+  }catch(e){}
+}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- interactions ---------- */
+const MISS=['Ooh, close! D lives between the two black keys.','Let\u2019s try again. You can do it!'];
+document.getElementById('lesson').addEventListener('pointerdown',e=>{
+  const k=e.target.closest('[data-key]');
+  if(!k)return;
+  const note=k.dataset.key;tone(note);lesson.lit=note;lesson.played=[...(lesson.played||[]),note].filter(n=>KEYS.includes(n));
+  if(lesson.found){lesson.found=false;lesson.misses=0;lesson.pose='talk';lesson.line='Find D!'}
+  else if(note==='D4'){lesson.found=true;lesson.pose='cheer';lesson.line=lesson.misses?'There it is! You found D!':'Yes! You found D!'}
+  else{lesson.misses++;lesson.pose='think';lesson.line=lesson.misses>=2?'I\u2019ll help! Look where it\u2019s glowing.':MISS[lesson.misses%2]}
+  speak(lesson.line);drawLesson();
+  clearTimeout(k._t);k._t=setTimeout(()=>{lesson.lit=null;drawLesson()},300);
+});
+let hopping=false;
+document.getElementById('map').addEventListener('click',e=>{
+  if(hopping||!e.target.closest('[data-act=hop]'))return;
+  const s=S();
+  if(map.cur>=STONES.length-1){map.cur=4;map.stars=[3,2,3,1];drawMap();return}
+  hopping=true;
+  const lock=document.querySelector('#map .nextlock');
+  const [x0,y0]=STONES[map.cur],[x1,y1]=STONES[map.cur+1];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tone('C5');setTimeout(()=>tone('E5'),120);setTimeout(()=>tone('G5'),240);
+  if(lock&&!reduce)lock.animate([{transform:lock.getAttribute('transform')+' rotate(0)'},{transform:lock.getAttribute('transform')+' rotate(-10deg)'},{transform:lock.getAttribute('transform')+' rotate(10deg)'},{transform:lock.getAttribute('transform')+' scale(1.15)'},{transform:lock.getAttribute('transform')}],{duration:420});
+  const p=document.getElementById('mpip'),dur=reduce?1:700,t0=performance.now()+(reduce?0:420);
+  const step=now=>{
+    const t=Math.min(1,Math.max(0,(now-t0)/dur));
+    const x=x0+(x1-x0)*t,y=y0-18+(y1-y0)*t-Math.sin(Math.PI*t)*120;
+    p.setAttribute('transform',`translate(${x} ${y})`);
+    if(t<1)requestAnimationFrame(step);else{map.stars[map.cur]=3;map.cur++;hopping=false;drawMap()}
+  };
+  requestAnimationFrame(step);
+});
+
+/* ---------- chrome ---------- */
+function drawTabs(){
+  document.getElementById('tabs').innerHTML=DIRS.map((d,i)=>`<button role="tab" aria-selected="${i===dir}" data-i="${i}">${d.name}${d.rec?'<span class="rec">Recommended</span>':''}</button>`).join('');
+}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dir=+b.dataset.i;render()});
+function drawPips(){
+  const s=S();
+  document.getElementById('pips').innerHTML=PIPS.map(p=>`<button class="pipcard" data-p="${p.id}" aria-pressed="${p.id===pipId}">
+    <svg viewBox="0 0 540 230" xmlns="http://www.w3.org/2000/svg">${defs(s)}<rect width="540" height="230" fill="url(#sky)"/>
+      <rect y="190" width="540" height="40" fill="${s.hills[1]}"/>
+      <g transform="translate(95 190)">${pip(p.id,s,'idle',1)}</g>
+      <g transform="translate(270 190)">${pip(p.id,s,'cheer',1)}</g>
+      <rect x="370" width="170" height="230" fill="#2b2d55" opacity=".92"/><circle cx="500" cy="40" r="16" fill="#fff6c8"/>
+      <g transform="translate(450 190)">${pip(p.id,s,'sleep',1)}</g>
+    </svg><h3>${p.name}</h3><p>${p.line}</p></button>`).join('');
+  document.getElementById('pipswap').innerHTML=PIPS.map(p=>`<button class="pipcard" style="padding:6px 14px;min-height:44px" data-p="${p.id}" aria-pressed="${p.id===pipId}">Pip ${p.id}</button>`).join('');
+}
+for(const id of ['pips','pipswap'])document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pipId=+b.dataset.p;render()});
+function render(){
+  const d=S();
+  document.getElementById('dname').textContent=d.name;
+  document.getElementById('dline').textContent=d.line;
+  document.getElementById('dnotes').innerHTML=d.notes.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('');
+  drawTabs();drawMap();drawLesson();drawPips();
+}
+render();
+}
+</script>
+</body>
+</html>

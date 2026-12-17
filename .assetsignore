@@ -1,0 +1,21 @@
+# Files Cloudflare must not serve (gitignore syntax).
+.git
+.github
+.claude
+node_modules
+tests
+tools
+coverage
+playwright-report
+test-results
+usage
+package.json
+package-lock.json
+wrangler.jsonc
+.assetsignore
+eslint.config.js
+vitest.config.js
+playwright.config.js
+.prettierrc.json
+.prettierignore
+.gitignore
