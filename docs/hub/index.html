@@ -91,11 +91,11 @@ a{color:var(--teal)}
 
 <script>
 {
-const UPDATED='17 Dec 2026, 03:30 UTC';
+const UPDATED='17 Dec 2026, 03:45 UTC';
 const TODO=[
  [1,'Create the GitHub repo','Done: Adamsai-stack/piano-pals.'],
  [1,'Connect Cloudflare','Done.'],
- [0,'Merge PR #1','Open <a href="https://github.com/adamsai-stack/Piano-pals/pull/1">PR #1 on GitHub</a>, scroll down, tap <b>Squash and merge</b>. Its check is green. This puts the site live on Cloudflare.'],
+ [1,'Merge PR #1','Done: Claude merged it at your request. From now on, just say "merge it".'],
  [0,'Tell me the live address','Cloudflare → Workers & Pages → piano-pals: the address ends in <b>workers.dev</b>. Paste it to me; I\'ll check it works.'],
  [0,'Run the Phase 0 checks on her iPad (45 min)','Open the address + <b>/phase0/</b> in Safari → Share → Add to Home Screen → open it from the icon → go through the 11 checks → Results → Copy results → paste to me.'],
  [0,'Listen to the song preview','The audio file I sent earlier. Tell me which songs sound right.'],
@@ -134,7 +134,8 @@ const DEC=[
  ['Passing','Each lesson has its own pass rule; song lessons pass by finishing the song.'],
  ['One idea per lesson','Finger numbers alone in Lesson 4; steady beat as a warm-up every lesson; Lesson 10 needs 2 stars, not 3.'],
  ['Slice first','Five lessons first, everything else after watching her play.'],
- ['Hosting','Cloudflare Workers (free), a preview link for every change.'],
+ ['Hosting','Cloudflare Workers (free), a preview link for every change. The site is live.'],
+ ['Merging','Claude merges a PR when you say "merge it", once its checks are green.'],
 ];
 const ASS=[
  ['A-001','One child profile for now, ages 4–5 settings.'],
@@ -145,7 +146,7 @@ const ASS=[
  ['A-009','Pip is a "she".'],
 ];
 const $=id=>document.getElementById(id);
-$('status').textContent=`Updated ${UPDATED}. Now: lesson engine and design survey. Waiting on you: merge PR #1.`;
+$('status').textContent=`Updated ${UPDATED}. Now: lesson engine and round 2 looks. Waiting on you: the workers.dev address.`;
 $('todo').innerHTML=TODO.map(([d,t,h],i)=>`<div class="${d?'done':''}"><span class="n">${d?'✓':i+1}</span><span><b>${t}</b><span>${h}</span></span></div>`).join('');
 const LAB={done:'Done',now:'Now (me)',you:'You',later:'Later'};
 $('steps').innerHTML=STEPS.map(([s,t,d])=>`<div class="step"><span class="pill ${s}">${LAB[s]}</span><p><b>${t}</b><small>${d}</small></p></div>`).join('');
