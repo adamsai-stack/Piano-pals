@@ -4,19 +4,19 @@ How: open the Phase 0 page on her iPad from the Home Screen (SETUP.md step 4), g
 Pass / Fail / Not sure and add notes. Then **Results → Copy results** and paste it to Claude Code. Claude fills in
 this table and the decisions. About 45 minutes, plus a 2-minute revisit after a week for check 8.
 
-Device: _(filled from the pasted results)_
+Run 1: v0.0.1, 2026-12-17, Home Screen app on her iPad (Safari 26.5, 820×1180 @2x, 48 kHz). Piano not available.
 
-| #   | Question                                           | Result | Numbers | Decision |
-| --- | -------------------------------------------------- | ------ | ------- | -------- |
-| 1   | Tap-to-sound fast enough?                          |        |         |          |
-| 2   | Sound returns after background, lock, other audio? |        |         |          |
-| 3   | Sound with iPad muted / volume low?                |        |         |          |
-| 4   | Built-in voice: quality, voices, needs a tap?      |        |         |          |
-| 5   | Mic works in Home Screen app; asks once?           |        |         |          |
-| 6   | Volume or speaker changes with mic on?             |        |         |          |
-| 7   | Mic hears her piano from the music stand?          |        |         |          |
-| 8   | Progress survives close, restart, a week?          |        |         |          |
-| 9   | Offline works; updates arrive?                     |        |         |          |
-| 10  | Guided Access works?                               |        |         |          |
-| 11  | Zoom and swipe-back blocked?                       |        |         |          |
-| +   | Mini-lesson "Find C": can she follow Pip alone?    |        |         |          |
+| #   | Question                                           | Result         | Numbers                                             | Decision                                                                                                                                                   |
+| --- | -------------------------------------------------- | -------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tap-to-sound fast enough?                          | pass           | touch→schedule 14 ms, base latency 3 ms             | Budget met with `lookAhead: 0` (D-009). No change.                                                                                                         |
+| 2   | Sound returns after background, lock, other audio? | pass           |                                                     | Keep the unlock-and-resume logic.                                                                                                                          |
+| 3   | Sound with iPad muted / volume low?                | fail (unclear) | session `playback`                                  | Instructions were unclear; v0.0.2 rewrites them. At volume 0 nothing can play: add a wordless "turn me up" picture on the start screen (ST-003).           |
+| 4   | Built-in voice: quality, voices, needs a tap?      | fail           | auto-picked Rishi (en-IN, super-compact), pitch 1.3 | "Truly awful and mostly creepy." v0.0.2 ranks voices (Samantha/Ava first, novelty and Eloquence hidden), pitch 1.1. Long-term: pre-recorded lines (A-011). |
+| 5   | Mic works in Home Screen app; asks once?           | pass           | mic start 364 ms                                    | Works in the Home Screen app.                                                                                                                              |
+| 6   | Volume or speaker changes with mic on?             | fail           | completely silent with mic on                       | Blocker for mic mode. v0.0.2 restarts the audio context after switching and offers Way A (`play-and-record`) and Way B (`auto`) to compare.                |
+| 7   | Mic hears her piano from the music stand?          | not run        |                                                     | No piano at hand. Re-run with the piano.                                                                                                                   |
+| 8   | Progress survives close, restart, a week?          | pass           | 3 visits; `persist()` not granted                   | Home Screen apps are exempt from Safari's 7-day eviction; keep IndexedDB.                                                                                  |
+| 9   | Offline works; updates arrive?                     | unsure         |                                                     | Re-test with v0.0.2: it is a real update, so the "New version ready" bar should appear.                                                                    |
+| 10  | Guided Access works?                               | unsure         |                                                     | Optional; a parent's choice. Not needed for the slice.                                                                                                     |
+| 11  | Zoom and swipe-back blocked?                       | pass           |                                                     | No change.                                                                                                                                                 |
+| +   | Mini-lesson "Find C": can she follow Pip alone?    | unsure         |                                                     | "It worked, instructions not great. Also, would be going off her keyboard." She plays her real piano, so mic mode matters more (A-012).                    |
