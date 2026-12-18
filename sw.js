@@ -1,6 +1,6 @@
 // Offline cache. Bump CACHE_VERSION with src/version.js on every release:
 // a changed sw.js is how the iPad learns a new version exists.
-const CACHE_VERSION = '0.0.1';
+const CACHE_VERSION = '0.0.2';
 const CACHE = `piano-pals-${CACHE_VERSION}`;
 const SAMPLES = [];
 for (let o = 2; o <= 6; o++)
