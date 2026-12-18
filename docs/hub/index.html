@@ -91,7 +91,7 @@ a{color:var(--teal)}
 
 <script>
 {
-const UPDATED='17 Dec 2026, 11:18 UTC';
+const UPDATED='18 Dec 2026';
 const TODO=[
  [1,'Create the GitHub repo','Done: Adamsai-stack/piano-pals.'],
  [1,'Connect Cloudflare','Done.'],
@@ -99,7 +99,7 @@ const TODO=[
  [1,'Tell me the live address','Done: <a href="https://piano-pals.edgeboard-aiogo.workers.dev/">piano-pals.edgeboard-aiogo.workers.dev</a>'],
  [0,'Run the Phase 0 checks on her iPad (45 min)','On the iPad, open <a href="https://piano-pals.edgeboard-aiogo.workers.dev/phase0/">piano-pals.edgeboard-aiogo.workers.dev/phase0/</a> in <b>Safari</b> → Share button → <b>Add to Home Screen</b> → open Piano Pals from the new icon → tap through the 11 checks (each says what to do) → <b>Results</b> → <b>Copy results</b> → paste to me. Sound on, silent switch off.'],
  [0,'Listen to the song preview','The audio file I sent earlier. Tell me which songs sound right.'],
- [0,'Pick a look (round 2)','Open <a href="https://claude.ai/artifact/BcgAH87GMnEVLjohoKgPR5">Piano Pals looks round 2</a>, try the three tabs, then tell me a number (e.g. "1" or "1 with the evening from 2").'],
+ [1,'Pick a look (round 2)','Done: 1 · Soft Clay.'],
 ];
 const STEPS=[
  ['done','Repo, tests, Phase 0 test page','Built and checked automatically on every change.'],
@@ -107,8 +107,8 @@ const STEPS=[
  ['done','Lesson engine','The rules behind the games: Find it, Echo, songs, stars, passing. Built and tested (PR #2, a draft).'],
  ['done','Design survey + round 2 looks','Three calmer styles built from a survey of polished kids\' apps.'],
  ['you','Phase 0 on her iPad','Sound speed, voice, mic, offline. Tells us what the iPad can do.'],
- ['you','Pick the look','Then I build the map and lesson screens in it.'],
- ['later','Screens: map, lessons, Pip','The five lessons, playable by touch.'],
+ ['done','Pick the look','Soft Clay. Now building the map and lesson screens in it.'],
+ ['now','Screens: map, lessons, Pip','The five lessons, playable by touch, in Soft Clay.'],
  ['you','Playtest 1','Watch her play one lesson without helping. Tell me where she gets stuck.'],
  ['later','Phase 1b','More lessons, stickers, themes, chords under her melody.'],
  ['later','Phase 2: the mic hears her piano','Needs a 30-minute recording of her piano from you first.'],
@@ -129,6 +129,7 @@ const STORIES=[
 ];
 const DEC=[
  ['Pip','Pip 3, the yellow songbird with a music-note crest and red scarf. Round-1 styles dropped.'],
+ ['Look','Soft Clay (round 2, option 1), with day and evening versions.'],
  ['Key names','Knowing C means knowing C anywhere on the piano.'],
  ['Mic + chords','With the mic on, chords play briefly after each right note so the mic can still hear her.'],
  ['Passing','Each lesson has its own pass rule; song lessons pass by finishing the song.'],
@@ -146,7 +147,7 @@ const ASS=[
  ['A-009','Pip is a "she".'],
 ];
 const $=id=>document.getElementById(id);
-$('status').textContent=`Updated ${UPDATED}. Waiting on you: pick a round 2 look, and run the Phase 0 checks on her iPad.`;
+$('status').textContent=`Updated ${UPDATED}. Now: building the screens in Soft Clay. Waiting on you: the 10-minute iPad check.`;
 $('todo').innerHTML=TODO.map(([d,t,h],i)=>`<div class="${d?'done':''}"><span class="n">${d?'✓':i+1}</span><span><b>${t}</b><span>${h}</span></span></div>`).join('');
 const LAB={done:'Done',now:'Now (me)',you:'You',later:'Later'};
 $('steps').innerHTML=STEPS.map(([s,t,d])=>`<div class="step"><span class="pill ${s}">${LAB[s]}</span><p><b>${t}</b><small>${d}</small></p></div>`).join('');
