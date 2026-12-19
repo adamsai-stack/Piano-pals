@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "voice": { "engine": "kokoro-82m", "voice": "af_heart", "speed": 1.0, "license": "Apache-2.0" },
+  "lines": {
+    "hello": [
+      "Hi friend! Ready to make music with me?",
+      "Hello again! Let's play some music!",
+      "Yay, you're here! Let's make music!"
+    ],
+    "goodbye": [
+      "Pip is getting sleepy. See you tomorrow!",
+      "What a lot of music! Bye for now!",
+      "Time for a rest. See you soon!"
+    ],
+    "warmup.prompt": [
+      "Warm-up time! Play the notes you know.",
+      "Let's wake up our fingers!",
+      "Show me the notes you already know!"
+    ],
+    "highlow.intro": [
+      "Little birds sing up high. Big bears sing down low!",
+      "This side sings high. That side sings low!",
+      "High is this way. Low is that way!"
+    ],
+    "highlow.prompt": {
+      "side:high": [
+        "Play a high note, like a bird!",
+        "Play up high! Tweet tweet!",
+        "Make a little bird sound, way up high!"
+      ],
+      "side:low": ["Play a low note, like a bear!", "Play down low! Grrr!", "Make a big bear sound, way down low!"]
+    },
+    "highlow.miss": {
+      "side:high": [
+        "Ooh, that's low. Birds sing on this side!",
+        "Close! Go the other way, up high.",
+        "That was a bear! Try the bird side."
+      ],
+      "side:low": [
+        "Ooh, that's high. Bears sing on this side!",
+        "Close! Go the other way, down low.",
+        "That was a bird! Try the bear side."
+      ]
+    },
+    "story.bunny": [
+      "See the two black keys together? Bunny ears!",
+      "Two black keys, side by side. Bunny ears!",
+      "Look! Two little black keys. Bunny ears!"
+    ],
+    "story.c": [
+      "This is C! C sits just left of the bunny ears.",
+      "Meet C! Find the bunny ears, then step left.",
+      "Here's C, right next to the bunny ears."
+    ],
+    "story.d": [
+      "This is D! D sits between the bunny ears.",
+      "Meet D! D hides between the bunny ears.",
+      "Here's D, snug between the bunny ears."
+    ],
+    "story.e": [
+      "This is E! E sits just right of the bunny ears.",
+      "Meet E! Find the bunny ears, then step right.",
+      "Here's E, right after the bunny ears."
+    ],
+    "meet.again": {
+      "group:bunny": ["Play the bunny ears again!", "Again! Boop the bunny ears!", "One more time, bunny ears!"],
+      "C": ["Play C again!", "Again! Find another C!", "One more C, please!"],
+      "D": ["Play D again!", "Again! Find another D!", "One more D, please!"],
+      "E": ["Play E again!", "Again! Find another E!", "One more E, please!"]
+    },
+    "meet.miss": {
+      "group:bunny": [
+        "Ooh, close! Look for two black keys together.",
+        "Almost! Find the two black keys.",
+        "Let's look again. Two black keys!"
+      ],
+      "C": [
+        "Ooh, close! C is just left of the bunny ears.",
+        "Almost! Find the bunny ears, then step left.",
+        "Let's look again. Where are the bunny ears?"
+      ],
+      "D": [
+        "Ooh, close! D is between the bunny ears.",
+        "Almost! Look between the two black keys.",
+        "Let's look again. Where are the bunny ears?"
+      ],
+      "E": [
+        "Ooh, close! E is just right of the bunny ears.",
+        "Almost! Find the bunny ears, then step right.",
+        "Let's look again. Where are the bunny ears?"
+      ]
+    },
+    "meet.done": [
+      "You know it now! Hooray!",
+      "Wow, you learned it! Pip is so happy!",
+      "You did it! That one's yours now!"
+    ],
+    "meet.moveOn": [
+      "Here it is! Let's keep going.",
+      "Look, here it is! Let's play on.",
+      "That one's tricky! Let's keep going."
+    ],
+    "find.prompt": {
+      "C": ["Can you find C?", "Where is C hiding?", "Find a C for me!"],
+      "D": ["Can you find D?", "Where is D hiding?", "Find a D for me!"],
+      "E": ["Can you find E?", "Where is E hiding?", "Find an E for me!"]
+    },
+    "find.bunny": ["Can you find the bunny ears?", "Where are the bunny ears?", "Boop some bunny ears for me!"],
+    "find.miss": {
+      "group:bunny": [
+        "Ooh, close! Look for two black keys together.",
+        "Almost! Two black keys, side by side.",
+        "Let's try again. You can do it!"
+      ],
+      "C": [
+        "Ooh, close! C is just left of the bunny ears.",
+        "Almost! Bunny ears, then step left.",
+        "Let's try again. You can do it!"
+      ],
+      "D": [
+        "Ooh, close! D lives between the bunny ears.",
+        "Almost! Look between the two black keys.",
+        "Let's try again. You can do it!"
+      ],
+      "E": [
+        "Ooh, close! E is just right of the bunny ears.",
+        "Almost! Bunny ears, then step right.",
+        "Let's try again. You can do it!"
+      ]
+    },
+    "find.help": [
+      "I'll help! Look where it's glowing.",
+      "Here's a hint. See the glow?",
+      "Let me show you. Tap the glowing key!"
+    ],
+    "find.right": {
+      "group:bunny": ["Yes! Bunny ears!", "You found the bunny ears!", "Boop! That's them!"],
+      "C": ["Yes! You found C!", "That's C! Wow, you're fast!", "C! Pip is so happy!"],
+      "D": ["Yes! You found D!", "That's D! Wow, you're fast!", "D! Pip is so happy!"],
+      "E": ["Yes! You found E!", "That's E! Wow, you're fast!", "E! Pip is so happy!"],
+      "side:high": ["Tweet tweet! That's high!", "Yes! Up high like a bird!", "High! You got it!"],
+      "side:low": ["Grrr! That's low!", "Yes! Down low like a bear!", "Low! You got it!"]
+    },
+    "find.rightAfterHelp": ["There it is! You found it!", "Yes! You kept trying!", "You got it! Great trying!"],
+    "find.moveOn": [
+      "That's a tricky one! Let's try another.",
+      "Here it is! We'll find it again soon.",
+      "Good trying! Let's do the next one."
+    ],
+    "together.listen": [
+      "Listen and watch the lights!",
+      "Let's play it together. Watch me!",
+      "Follow the lights with me!"
+    ],
+    "echo.listen": ["Listen to me first!", "My turn! Listen carefully.", "Listen. Then you copy me!"],
+    "echo.yourTurn": ["Your turn!", "Now you play it!", "Can you copy me?"],
+    "echo.again": ["Let's hear it once more.", "Listen again. You've got this!", "One more listen, then try again!"],
+    "echo.right": ["You copied me! Perfect!", "Just like me! Wow!", "Yes! You remembered it!"],
+    "echo.nextOne": [
+      "Good trying! Here's a new one.",
+      "That was a hard one! Let's try another.",
+      "Nice listening! Here comes the next one."
+    ],
+    "song.listenFirst": [
+      "Listen first, then it's your turn!",
+      "Here's the song. Listen!",
+      "Let me play it for you first."
+    ],
+    "song.yourTurn": [
+      "Your turn! Follow the glowing keys.",
+      "Now you play! Watch the glow.",
+      "Let's play it! Follow the lights."
+    ],
+    "song.hint": ["Oops! Find the glowing key.", "Look for the glow!", "Try the shiny key!"],
+    "song.help": ["I'll help! Tap the glowing key.", "Here! This one is glowing.", "Look, it's right here!"],
+    "song.done": [
+      "You played a whole song! Let's dance!",
+      "A whole song! You're a music maker!",
+      "You did it! What a song!"
+    ],
+    "celebrate": ["Hooray! You did it! Tap a star!", "Woo-hoo! Pip is so proud of you!", "Yay! What great playing!"],
+    "turnUp": ["Can you hear me? Turn me up!", "Hello? Turn up the sound!", "Make me louder, please!"]
+  }
+}

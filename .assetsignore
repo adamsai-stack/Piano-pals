@@ -19,3 +19,4 @@ playwright.config.js
 .prettierrc.json
 .prettierignore
 .gitignore
+.venv-voice

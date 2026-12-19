@@ -97,3 +97,66 @@ export function createVoice({ synth = globalThis.speechSynthesis } = {}) {
     },
   };
 }
+
+/**
+ * Pip's recorded voice (D-016): plays assets/voice/<clip>.mp3 through the Web Audio context so it follows
+ * the same audio session as the piano. Falls back to speech synthesis if a clip is missing or fails.
+ */
+export function createClipVoice(
+  ctx,
+  { base = '/assets/voice/', fallback = createVoice(), fetchFn = globalThis.fetch } = {},
+) {
+  const cache = new Map();
+  let playing = null;
+  function load(clip) {
+    if (!cache.has(clip)) {
+      const p = fetchFn(`${base}${clip}.mp3`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`clip ${clip}: ${r.status}`);
+          return r.arrayBuffer();
+        })
+        .then((b) => ctx.decodeAudioData(b));
+      p.catch(() => cache.delete(clip));
+      cache.set(clip, p);
+    }
+    return cache.get(clip);
+  }
+  function stop() {
+    try {
+      playing?.stop();
+    } catch {
+      /* already stopped */
+    }
+    playing = null;
+    fallback?.supported && globalThis.speechSynthesis?.cancel();
+  }
+  return {
+    preload: (clips) => Promise.allSettled(clips.map(load)),
+    stop,
+    get speaking() {
+      return !!playing || !!fallback?.speaking;
+    },
+    /** line = { id, text, clip } from voice/script.js. Resolves when finished. */
+    async say(line) {
+      stop();
+      if (!line) return { spoken: false };
+      try {
+        const buf = await load(line.clip);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        playing = src;
+        return await new Promise((resolve) => {
+          src.onended = () => {
+            if (playing === src) playing = null;
+            resolve({ id: line.id, spoken: true, clip: true });
+          };
+          src.start();
+        });
+      } catch {
+        if (!fallback) return { id: line.id, spoken: false };
+        return fallback.say(line.text, { id: line.id });
+      }
+    },
+  };
+}
