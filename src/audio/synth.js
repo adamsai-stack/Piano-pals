@@ -118,6 +118,20 @@ export function createSynth({ samplesUrl = '../assets/samples/salamander/', Tone
   };
 }
 
+/**
+ * Switching the session type while audio is running can leave WebKit silent until the context restarts
+ * (Phase 0 check 6 on iPadOS 26). Suspend and resume the context to re-route output.
+ */
+export async function restartContext(ctx) {
+  try {
+    await ctx.suspend();
+    await ctx.resume();
+  } catch {
+    /* ignore */
+  }
+  return ctx.state;
+}
+
 /** iPadOS 16.4+: choose how our audio mixes with the mute switch and the microphone. */
 export function setAudioSession(type) {
   try {

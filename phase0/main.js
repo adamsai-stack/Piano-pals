@@ -3,7 +3,7 @@
 // to paste back to Claude Code for docs/PHASE0-FINDINGS.md.
 import { VERSION } from '../src/version.js';
 import { toMidi, toName, isBlack, pitchClass } from '../src/audio/notes.js';
-import { createSynth, setAudioSession } from '../src/audio/synth.js';
+import { createSynth, setAudioSession, restartContext } from '../src/audio/synth.js';
 import { createVoice } from '../src/audio/voice.js';
 import { createMic } from '../src/audio/mic.js';
 import { candidateSet } from '../src/audio/detect/pitch.js';
@@ -290,13 +290,18 @@ const button = (label, fn, cls = '') => {
 };
 
 /* ---------- mic helpers ---------- */
+// Way A: tell iPadOS "play-and-record". Way B: let Safari choose ("auto").
+// Both restart the audio context afterwards: v0.0.1 went silent with the mic on (check 6).
+let micWay = 'A';
 async function ensureMic() {
   if (mic?.running) return mic;
-  measured.sessionType = setAudioSession('play-and-record');
+  measured.sessionType = setAudioSession(micWay === 'A' ? 'play-and-record' : 'auto');
   mic = createMic(synth.context, { isSelfSounding: () => synth.isSounding(300) });
   const t0 = performance.now();
   await mic.start();
+  await restartContext(synth.context);
   measured.micStartMs = Math.round(performance.now() - t0);
+  measured.micWay = micWay;
   const visits = (await store.get('visits')) ?? 0;
   measured.micGrantedOnVisit = visits;
   mic.on('note', (n) => {
@@ -310,6 +315,7 @@ function stopMic() {
   mic?.stop();
   mic = null;
   measured.sessionType = setAudioSession('playback');
+  restartContext(synth.context);
   logAudio('mic off');
 }
 function micError(e) {
@@ -438,14 +444,14 @@ const CHECKS = [
           box(
             'How to test',
             steps(
-              'Turn on Silent mode (Control Center bell), then tap "Play tune".',
-              'Try with audio mode "playback" and "ambient".',
-              'Turn the volume almost all the way down. Can she still hear it from the bench?',
+              'Leave "Audio mode" on playback. Tap "Play tune" and turn the volume up until it is comfortable.',
+              'Swipe down from the top-right corner to open Control Center. Tap the bell so it shows a line through it (that is Silent mode). Tap "Play tune". Do you hear it? Tap the bell again to undo.',
+              'Press the volume-down button until the volume is very low but not off. Tap "Play tune". Can you hear it from where she sits?',
             ),
             el('p', {
               className: 'small',
               textContent:
-                'iPads cannot tell a web app they are muted. "playback" mode should play anyway; if not, the app needs a "turn your sound up" check at the start.',
+                'Pass = you hear the tune in Silent mode. At volume 0 nothing can play; that is expected, and the app will show a "turn me up" picture at the start.',
             }),
           ),
           box(
@@ -474,12 +480,13 @@ const CHECKS = [
       voice.ready().then((vs) => {
         list.textContent = '';
         measured.voiceCount = vs.length;
+        measured.voice = voice.current;
         if (!vs.length) list.textContent = 'No English voices found.';
-        for (const v of vs) {
+        for (const [i, v] of vs.slice(0, 8).entries()) {
           const b = el(
             'button',
             {},
-            el('span', { textContent: v.name }),
+            el('span', { textContent: `${v.name}${i < 3 ? ' ★' : ''}` }),
             el('span', { className: 'small', textContent: `${v.lang}${v.localService ? '' : ' · online'}` }),
           );
           b.setAttribute('aria-pressed', String(voice.current.voiceURI === v.voiceURI));
@@ -508,12 +515,12 @@ const CHECKS = [
           'div',
           { className: 'cols' },
           box(
-            'Voices on this iPad (tap to hear)',
+            'Best voices on this iPad (tap to hear; ★ = suggested)',
             list,
             el('p', {
               className: 'small',
               textContent:
-                'Nicer voices: Settings → Accessibility → Spoken Content → Voices → English. Download an "Enhanced" or "Premium" voice, then reopen this page.',
+                'Still not nice? Settings → Accessibility → Read & Speak (or Spoken Content) → Voices → English → tap "Samantha (Enhanced)" or "Ava (Premium)" to download it, then reopen this app. Robot-style voices are hidden.',
             }),
           ),
           box(
@@ -598,13 +605,34 @@ const CHECKS = [
             'How to test',
             steps(
               'With the mic off, tap "Play tune". Remember how loud it is.',
-              'Tap "Turn on mic", then "Play tune" again.',
-              'Is it quieter? Does it come from the top speaker or earpiece instead?',
+              'Way A is picked. Tap "Turn on mic", then "Play tune". Note: loud, quiet or silent? Tap "Turn off mic".',
+              'Tap "Way B" and do the same. Note which way sounds right.',
             ),
+            el('p', {
+              className: 'small',
+              textContent: 'In the notes, write e.g. "A silent, B loud". Version 0.0.1 was silent with the mic on.',
+            }),
           ),
           box(
             'Try it',
-            el('p', {}, `Mic is ${mic?.running ? 'ON' : 'off'}. Audio mode: ${measured.sessionType ?? '–'}`),
+            el(
+              'p',
+              {},
+              `Mic is ${mic?.running ? 'ON' : 'off'}. Way ${micWay}. Audio mode: ${measured.sessionType ?? '–'}`,
+            ),
+            el(
+              'div',
+              { className: 'row' },
+              ['A', 'B'].map((w) => {
+                const b = button(`Way ${w}`, () => {
+                  stopMic();
+                  micWay = w;
+                  render();
+                });
+                b.setAttribute('aria-pressed', String(micWay === w));
+                return b;
+              }),
+            ),
             el(
               'div',
               { className: 'row' },
@@ -823,7 +851,7 @@ const CHECKS = [
   {
     id: 'q10',
     title: '10. Guided Access',
-    q: 'Does Guided Access keep her inside the app?',
+    q: 'Optional: skip it if you don’t plan to lock her into the app. Does Guided Access keep her inside the app?',
     view() {
       return [
         box(
