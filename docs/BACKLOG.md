@@ -107,7 +107,7 @@ Owner(s): ux-pip, tech-lead     Size: L     Needs: design pick (domino C1)
 ```
 
 ```
-ID: ST-011   Status: approved
+ID: ST-011   Status: in review
 As a 4–5 yr old, I want Pip's words to be short, kind and specific so that I always know what to do next.
 - Given script.json, then every slice moment has ≥ 3 variants with IDs, ≤ 8 words where possible.
 - Given a miss, then lines help and never judge.

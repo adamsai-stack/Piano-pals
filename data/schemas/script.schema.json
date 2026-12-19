@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pip's script",
+  "type": "object",
+  "required": ["schemaVersion", "voice", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "voice": {
+      "type": "object",
+      "required": ["engine", "voice"],
+      "properties": {
+        "engine": { "type": "string" },
+        "voice": { "type": "string" },
+        "speed": { "type": "number" },
+        "license": { "type": "string" }
+      }
+    },
+    "lines": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z]*(\\.[a-z][a-zA-Z]*)*$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/definitions/variants" },
+          {
+            "type": "object",
+            "propertyNames": { "pattern": "^([A-G](/[A-G])*|side:(high|low)|group:(bunny|trees))$" },
+            "additionalProperties": { "$ref": "#/definitions/variants" },
+            "minProperties": 1
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "variants": { "type": "array", "minItems": 3, "items": { "type": "string", "minLength": 1 } }
+  }
+}

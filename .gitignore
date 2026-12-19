@@ -5,3 +5,5 @@ playwright-report/
 test-results/
 usage/
 .DS_Store
+tools/voice/model/
+.venv-voice/

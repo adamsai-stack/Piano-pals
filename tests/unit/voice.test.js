@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rankVoices, scoreVoice, createVoice } from '../../src/audio/voice.js';
+import { rankVoices, scoreVoice, createVoice, createClipVoice } from '../../src/audio/voice.js';
 
 const v = (name, lang, voiceURI, localService = true) => ({ name, lang, voiceURI, localService });
 // The list Phase 0 v0.0.1 saw on Adam's iPad picked Rishi (en-IN, super-compact) first.
@@ -38,5 +38,42 @@ describe('voice ranking', () => {
     await voice.ready();
     expect(voice.current.name).toBe('Samantha');
     expect(voice.current.pitch).toBeLessThanOrEqual(1.15);
+  });
+});
+
+describe('clip voice', () => {
+  const fakeCtx = () => {
+    const ctx = {
+      destination: {},
+      decodeAudioData: async (b) => ({ decoded: b }),
+      started: [],
+      createBufferSource() {
+        const src = {
+          connect() {},
+          start: () => (ctx.started.push(src), setTimeout(() => src.onended?.(), 0)),
+          stop() {},
+        };
+        return src;
+      },
+    };
+    return ctx;
+  };
+  it('plays the clip and caches it', async () => {
+    const ctx = fakeCtx();
+    let fetches = 0;
+    const fetchFn = async () => (fetches++, { ok: true, arrayBuffer: async () => 'bytes' });
+    const v = createClipVoice(ctx, { fetchFn, fallback: null });
+    const line = { id: 'hello', text: 'Hi friend!', clip: 'hello.0' };
+    expect(await v.say(line)).toMatchObject({ spoken: true, clip: true });
+    await v.say(line);
+    expect(fetches).toBe(1);
+    expect(ctx.started).toHaveLength(2);
+  });
+  it('falls back to speech when a clip is missing', async () => {
+    const said = [];
+    const fallback = { say: async (t) => (said.push(t), { spoken: true }), supported: false };
+    const v = createClipVoice(fakeCtx(), { fetchFn: async () => ({ ok: false, status: 404 }), fallback });
+    await v.say({ id: 'x', text: 'Hello!', clip: 'x.0' });
+    expect(said).toEqual(['Hello!']);
   });
 });

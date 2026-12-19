@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pip's script (`data/script.json`, 34 moments × 3 versions) recorded in the Heart voice (156 clips, 1.7 MB); line picker never repeats; clip player with built-in voice fallback (ST-011).
+
 - Phase 0 v0.0.2: better voice for Pip (ranked, robot voices hidden, gentler pitch); audio restarts after the mic switches on (v0.0.1 went silent); clearer steps for checks 3, 4, 6; check 10 optional.
 
 - Phase 0 iPad test page (`/phase0/`): 11 checks, Find C mini-lesson, copyable results (ST-001).
