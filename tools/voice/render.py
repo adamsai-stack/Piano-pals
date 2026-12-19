@@ -23,6 +23,35 @@ def all_clips(script):
             for key, lst in v.items():
                 for n, t in enumerate(lst): yield clip_name(id_, key, n), t
 
+def style_for(k, spec):
+    """'af_heart' or a blend like 'af_heart*0.7+af_bella*0.3'."""
+    total = None
+    for part in spec.split('+'):
+        name, _, w = part.partition('*')
+        s = k.get_voice_style(name.strip()) * float(w or 1)
+        total = s if total is None else total + s
+    return total
+
+def trim(a, thr=0.01):
+    import numpy as np
+    idx = np.where(np.abs(a) > thr)[0]
+    return a[max(0, idx[0] - 240): idx[-1] + 480] if len(idx) else a
+
+def speak(k, text, style, speed, phrasing):
+    """Say each sentence and comma phrase on its own and join them with real pauses (D-016: Kokoro rushes
+    through punctuation when a whole line is read in one go)."""
+    import numpy as np
+    if not phrasing:
+        return k.create(text, voice=style, speed=speed, lang='en-us')
+    out, sr = [], 24000
+    for sentence in re.findall(r'[^.!?]+[.!?]*', text):
+        parts = [p for p in re.split(r'(?<=,)\s+', sentence.strip()) if p]
+        for j, p in enumerate(parts):
+            a, sr = k.create(p, voice=style, speed=speed, lang='en-us')
+            out.append(trim(a))
+            out.append(np.zeros(int(sr * (0.34 if j == len(parts) - 1 else 0.16)), dtype=np.float32))
+    return np.concatenate(out[:-1]), sr
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model-dir', default='tools/voice/model')
@@ -38,7 +67,7 @@ def main():
     want = {}
     todo = []
     for name, text in clips:
-        h = hashlib.sha1(f"{voice['engine']}|{voice['voice']}|{voice.get('speed', 1)}|{text}".encode()).hexdigest()[:12]
+        h = hashlib.sha1(f"{voice['engine']}|{voice['voice']}|{voice.get('speed', 1)}|{voice.get('phrasing', False)}|{text}".encode()).hexdigest()[:12]
         want[name] = h
         if a.force or old.get(name) != h or not os.path.exists(f'{out_dir}/{name}.mp3'):
             todo.append((name, text))
@@ -46,8 +75,9 @@ def main():
         import soundfile as sf
         from kokoro_onnx import Kokoro
         k = Kokoro(f'{a.model_dir}/kokoro-v1.0.onnx', f'{a.model_dir}/voices-v1.0.bin')
+        style = style_for(k, voice['voice'])
         for name, text in todo:
-            audio, sr = k.create(text, voice=voice['voice'], speed=voice.get('speed', 1.0), lang='en-us')
+            audio, sr = speak(k, text, style, voice.get('speed', 1.0), voice.get('phrasing', False))
             with tempfile.NamedTemporaryFile(suffix='.wav') as w:
                 sf.write(w.name, audio, sr)
                 # Trim silence, even out loudness, small mono MP3.

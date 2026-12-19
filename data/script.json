@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
-  "voice": { "engine": "kokoro-82m", "voice": "af_heart", "speed": 1.0, "license": "Apache-2.0" },
+  "voice": {
+    "engine": "kokoro-82m",
+    "voice": "af_heart*0.7+af_bella*0.3",
+    "speed": 0.92,
+    "phrasing": true,
+    "license": "Apache-2.0"
+  },
   "lines": {
     "hello": [
       "Hi friend! Ready to make music with me?",

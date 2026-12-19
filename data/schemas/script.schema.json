@@ -13,6 +13,7 @@
         "engine": { "type": "string" },
         "voice": { "type": "string" },
         "speed": { "type": "number" },
+        "phrasing": { "type": "boolean" },
         "license": { "type": "string" }
       }
     },
