@@ -8,7 +8,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +24,13 @@ jobs:
         run: npm run songs:check -- --no-audio
       - name: Install WebKit
         run: npx playwright install --with-deps webkit
+      # GitHub's Ubuntu image already has Chrome's system libraries; skip apt for Chromium.
+      - name: Install Chromium
+        run: npx playwright install --only-shell chromium
       - name: End-to-end (WebKit, iPad landscape)
         run: npx playwright test --project=ipad-webkit --trace off
+      - name: End-to-end (Chromium, with a recorded piano as the mic)
+        run: npx playwright test --project=chromium --trace off
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

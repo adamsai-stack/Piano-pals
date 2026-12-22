@@ -29,3 +29,15 @@ visual snapshots of the map and lesson screen.
 8. Guided Access on: she can't leave.
 9. Mic on (from Phase 2): play three notes, they light up.
 10. Note anything odd in the PR.
+
+## Testing the mic without a piano
+
+No piano is needed for any test. Two layers:
+
+1. **Unit (`tests/unit/detect-real.test.js`)**: real recorded grand-piano notes (Salamander, C3–C6) are played
+   into simulated rooms (`tests/helpers/rooms.js`): quiet room, living-room echo, a digital keyboard's speaker,
+   soft playing far away, someone talking nearby, and a slightly out-of-tune piano. Bar: 9 in 10 notes heard and
+   fewer than 1 in 20 heard as the wrong key. A badly out-of-tune piano (+35 cents) is reported only: it needs
+   the per-key calibration planned for Phase 2.
+2. **Browser (`tests/e2e/mic-real-piano.spec.js`)**: the recorded piano plays Hot Cross Buns in a room and
+   Chromium feeds it in as the microphone; the app's real mic module must hear every note in order.
