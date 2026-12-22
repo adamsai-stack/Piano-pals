@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mic tests without a piano: real recorded piano notes in six simulated rooms, and a browser test that feeds a recorded Hot Cross Buns in as the microphone.
+
 - Phase 0 v0.0.3: turning the mic on or off no longer covers the page with "Sound took a nap" (bug from v0.0.2); e2e test with a fake mic.
 
 - Pip's voice re-recorded: pauses at every full stop and comma, warmer 70/30 Heart + Bella blend, a little slower (ST-011, D-017).

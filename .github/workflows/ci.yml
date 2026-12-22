@@ -22,10 +22,12 @@ jobs:
         run: npm test
       - name: Song dry-run
         run: npm run songs:check -- --no-audio
-      - name: Install WebKit
-        run: npx playwright install --with-deps webkit
+      - name: Install WebKit and Chromium
+        run: npx playwright install --with-deps webkit chromium
       - name: End-to-end (WebKit, iPad landscape)
         run: npx playwright test --project=ipad-webkit --trace off
+      - name: End-to-end (Chromium, with a recorded piano as the mic)
+        run: npx playwright test --project=chromium --trace off
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
