@@ -452,6 +452,7 @@ async function landing(){
   drawVine(loaded/total);
 }
 $('egg').onclick=async()=>{
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   try{await ctx.resume()}catch{}
   $('egg').classList.remove('ready');$('egg').style.opacity=0;
   [60,64,67,72].forEach((m,i)=>piano(m,i*.12,.6));
