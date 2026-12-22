@@ -180,9 +180,20 @@ function updateStatus() {
   $('#status').textContent = `Sound: ${s} · ${eng} · ${standalone ? 'Home Screen app' : 'Safari tab'} · v${VERSION}`;
 }
 let started = false;
+// True while we suspend/resume on purpose (mic on/off); those state changes are not interruptions.
+let restarting = false;
+async function restartAudio() {
+  restarting = true;
+  try {
+    await restartContext(synth.context);
+  } finally {
+    restarting = false;
+    checkAudioAlive('after restart');
+  }
+}
 function checkAudioAlive(reason) {
   updateStatus();
-  if (!started) return;
+  if (!started || restarting) return;
   const s = synth.context.state;
   logAudio(`${reason}: audio is ${s}`);
   if (s !== 'running' && document.visibilityState === 'visible') $('#resume').hidden = false;
@@ -299,7 +310,7 @@ async function ensureMic() {
   mic = createMic(synth.context, { isSelfSounding: () => synth.isSounding(300) });
   const t0 = performance.now();
   await mic.start();
-  await restartContext(synth.context);
+  await restartAudio();
   measured.micStartMs = Math.round(performance.now() - t0);
   measured.micWay = micWay;
   const visits = (await store.get('visits')) ?? 0;
@@ -315,7 +326,7 @@ function stopMic() {
   mic?.stop();
   mic = null;
   measured.sessionType = setAudioSession('playback');
-  restartContext(synth.context);
+  restartAudio();
   logAudio('mic off');
 }
 function micError(e) {

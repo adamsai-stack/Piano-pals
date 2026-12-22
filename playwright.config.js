@@ -13,7 +13,12 @@ export default defineConfig({
         viewport: { width: 1194, height: 834 },
         hasTouch: true,
         // Cloud dev boxes ship one pre-installed Chromium; point at it when set.
-        launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+        launchOptions: {
+          // A fake mic lets the mic checks run without hardware.
+          args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+          ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+        },
+        permissions: ['microphone'],
       },
     },
   ],
