@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Phase 0 v0.0.3: turning the mic on or off no longer covers the page with "Sound took a nap" (bug from v0.0.2); e2e test with a fake mic.
+
 - Pip's voice re-recorded: pauses at every full stop and comma, warmer 70/30 Heart + Bella blend, a little slower (ST-011, D-017).
 
 - Pip's script (`data/script.json`, 34 moments × 3 versions) recorded in the Heart voice (156 clips, 1.7 MB); line picker never repeats; clip player with built-in voice fallback (ST-011).
