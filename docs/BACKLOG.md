@@ -4,6 +4,7 @@ Owner: product-analyst. Only Adam moves a story to `approved` or `parked`.
 To approve: say "approve ST-003 to ST-013" (or any subset) in chat, or edit the status here.
 
 ST-003 to ST-014 approved by Adam in chat on 17 Dec 2026. ST-005 (Pip) and ST-010 (map) wait for the round-2 look (D-012).
+ST-015 to ST-018 approved by Adam in chat on 22 Dec 2026. Tappable prototype of the whole flow: `docs/ux/prototype/`.
 
 ## Phase 0 and bootstrap
 
@@ -135,4 +136,45 @@ ID: ST-014   Status: approved
 As a parent, I want every song simulated by a perfect player and a messy kid player so that no song can get stuck.
 - Given `npm run songs:check`, then each song is played at every star level by both players with a fixed seed and finishes.
 Owner(s): tech-lead     Size: S
+```
+
+## Phase 1a+ — "Feels like a real app" (approved 22 Dec 2026)
+
+```
+ID: ST-015   Status: approved
+As a 4–5 yr old, I want a short, lively opening while the app gets ready so that I'm smiling before I play.
+- Given the app opens, then the meadow fades in, Pip flies to her stone, and a vine of notes grows as sounds and voice load (real progress, no text).
+- Given loading is done, then a big wobbling egg button appears; one tap unlocks sound, plays a C–E–G chime and Pip says hello.
+- Given a returning visit, then Pip says a "hello again" line; given evening (18:00–06:00), the meadow is dusky and Pip wears her nightcap.
+- Given 1 Dec – 6 Jan, then light snow falls (grown-ups can turn it off).
+- The opening takes no more than about 3 s on her iPad before the egg appears.
+Owner(s): ux-pip, tech-lead     Size: M     Extends: ST-003
+```
+
+```
+ID: ST-016   Status: approved
+As a 4–5 yr old, I want a home meadow with one giant Play button so that I can start my next lesson in one tap.
+- Given home, then one giant Play button opens the next lesson; three picture doors open the map, Pip's Stage and the sticker book (locked until stickers ship).
+- Given a finished lesson, then a new flower grows in the meadow and Pip cheers the next time home shows.
+- Given the grown-up gear, then it opens only after a 3-second hold, with a ring filling up.
+- Every button works without reading: picture, glow or bounce, plus Pip's voice where it helps.
+Owner(s): ux-pip, tech-lead     Size: M
+```
+
+```
+ID: ST-017   Status: approved
+As a parent, I want a 30-second setup on first launch and a small grown-ups' corner so that the app fits our piano and I can see how she's doing.
+- Given first launch, then three picture questions: age band, how many keys the piano has, real piano or screen. No account, no email.
+- Given the grown-ups' corner, then it shows today in two lines (minutes, keys found, songs finished) and lets me change the setup answers.
+- Nothing from setup or the corner leaves the iPad.
+Owner(s): product-analyst, tech-lead     Size: S
+```
+
+```
+ID: ST-018   Status: approved
+As a 4–5 yr old, I want a stage where I can play anything and Pip dances so that I can just make music, with no lesson.
+- Given Pip's Stage, then a wide keyboard plays every key; Pip dances and coloured notes float up from each key.
+- There are no right or wrong notes, no stars and no voice prompts on the stage.
+- Given the mic setting (when mic mode ships), then playing the real piano makes Pip dance too.
+Owner(s): ux-pip, tech-lead     Size: S
 ```

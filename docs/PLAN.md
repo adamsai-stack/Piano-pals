@@ -36,6 +36,10 @@ without waiting, logging guesses in [ASSUMPTIONS.md](ASSUMPTIONS.md).
  L. **Record her piano** (30 min, any time before M) ─► M. Phase 2: mic detection
 ```
 
+**22 Dec:** ST-015 to ST-018 (opening, home meadow, grown-ups' setup and corner, Pip's Stage) approved and added to H.
+Tappable prototype of the whole flow: `docs/ux/prototype/index.html`. L no longer blocks M: the mic is tested with
+recorded piano notes in simulated rooms (PR #7, `docs/TESTING.md`).
+
 Claude never waits on Adam while another domino can move. Order of work right now:
 A (done) → D (done) → F → C → E (starts the moment D1 is approved) → H.
 

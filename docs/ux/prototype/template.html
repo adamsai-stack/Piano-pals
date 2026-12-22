@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Piano Pals prototype</title>
+<meta name="claude:search" content="A tappable prototype of a children's piano-learning iPad app in a soft clay toy style. A yellow songbird guide flies in while the app loads, greets the child, and leads from a meadow home screen to a stepping-stone map, a first lesson finding the note C and a first song, Hot Cross Buns, with glowing keys and a backing band. Also has a free-play stage and a grown-ups corner behind a hold-to-open button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3B3330;--cream:#FFFDF8;--sun:#FFD66B;--sunEdge:#C98A22;--walnut:#6B4F3A;--glow:#FFC94D;--sage:#93BC86}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#EAF1E2;font-family:Fredoka,'Trebuchet MS',system-ui,sans-serif;color:var(--ink);touch-action:manipulation}
+body.eve{background:#2F3550}
+#stage{position:absolute;left:50%;top:50%;width:1180px;height:820px;transform-origin:0 0;overflow:hidden;border-radius:28px}
+#scene,#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block;animation:pagein .5s ease both}
+@keyframes pagein{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sunEdge);outline-offset:4px;border-radius:20px}
+
+/* clay objects: one highlight, one shade */
+.clay{background:radial-gradient(circle at 34% 28%,var(--hi,#fff8),transparent 45%),var(--c,#FFF8EA);box-shadow:inset -6px -10px 0 var(--sh,#0001),0 10px 0 var(--sh,#E6D6B8),0 18px 22px #5E7F5733;border-radius:36px}
+.clay:active,.clay.press{transform:translateY(6px);box-shadow:inset -6px -10px 0 var(--sh,#0001),0 4px 0 var(--sh,#E6D6B8),0 8px 12px #5E7F5733}
+
+/* Pip */
+#pip{position:absolute;left:0;top:0;width:240px;height:240px;transition:transform .9s cubic-bezier(.5,-.2,.3,1.3);z-index:20;pointer-events:none}
+#pip svg{width:100%;height:100%;overflow:visible}
+#pip .body{transform-origin:50% 95%}
+#pip.bob .body{animation:bob 2.6s ease-in-out infinite}
+#pip.dance .body{animation:dance .42s ease-in-out infinite alternate}
+#pip.hop .body{animation:hop .5s ease-out}
+#pip.fly .body{animation:flap .25s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-14px)}}
+@keyframes hop{40%{transform:translateY(-60px) scaleY(1.05)}80%{transform:translateY(4px) scaleY(.92)}}
+@keyframes flap{to{transform:translateY(-10px) rotate(-4deg)}}
+#bubble{position:absolute;z-index:21;max-width:330px;background:var(--cream);border-radius:28px;padding:16px 22px 16px 20px;font-size:25px;font-weight:600;line-height:1.2;box-shadow:0 8px 0 #E6D6B8,0 16px 24px #0002;display:none;align-items:center;gap:12px;color:#3B3330}
+#bubble.on{display:flex;animation:pop .3s ease both}
+#bubble .ear{flex:none;width:54px;height:54px;border-radius:50%;--c:#F3E6CC;--sh:#DCC9A6;display:grid;place-items:center}
+#bubble::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-12px;border:12px solid transparent;border-right:16px solid var(--cream);border-left:0}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* landing */
+#vine{position:absolute;left:290px;right:290px;bottom:22px;height:70px}
+#egg{position:absolute;left:50%;top:250px;width:210px;height:150px;margin-left:-105px;--c:#FFD66B;--sh:#C98A22;--hi:#FFF3C4;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:opacity .4s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+#egg.ready{opacity:1;transform:none;animation:wobble 1.6s ease-in-out .5s infinite}
+@keyframes wobble{0%,60%,100%{rotate:0deg}70%{rotate:-6deg}80%{rotate:6deg}90%{rotate:-3deg}}
+.ring{position:absolute;inset:-18px;border-radius:50%;border:6px solid #FFF3C4;opacity:0}
+#egg.ready .ring{animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.85)}to{opacity:0;transform:scale(1.25)}}
+
+/* grown-up setup */
+.panel{position:absolute;left:110px;right:110px;top:70px;bottom:70px;background:var(--cream);border-radius:40px;box-shadow:0 14px 0 #DCC9A6,0 30px 50px #0003;padding:40px 54px;display:flex;flex-direction:column;gap:18px;color:#3B3330}
+.panel h2{margin:0;font-size:38px;line-height:1.05}
+.panel p{margin:0;font-size:19px;color:#6B5E57}
+.q{display:grid;grid-template-columns:200px 1fr;align-items:center;gap:18px}
+.q b{font-size:21px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{--c:#FFF8EA;--sh:#E6D6B8;border-radius:24px;padding:12px 18px;min-height:64px;font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px}
+.opt[aria-pressed=true]{--c:#FFE9A8;--sh:#C98A22;outline:4px solid #F2B53A}
+.opt small{font-size:14px;font-weight:500;color:#8A7B70}
+.go{align-self:flex-end;margin-top:auto;--c:#93BC86;--sh:#6A985C;--hi:#D4EBC9;color:#fff;font-size:26px;font-weight:700;padding:16px 36px;border-radius:30px;text-shadow:0 2px 0 #5E7F57}
+
+/* home */
+#play{position:absolute;left:560px;top:250px;width:250px;height:250px;border-radius:50%;--c:#FFD66B;--sh:#C98A22;--hi:#FFF3C4;display:grid;place-items:center}
+#play .ring{inset:-22px}
+#play.attn{animation:breathe 2.4s ease-in-out infinite}
+#play.attn .ring{animation:ring 2.4s ease-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.doors{position:absolute;left:470px;top:560px;display:flex;gap:28px}
+.door{width:130px;height:130px;border-radius:34px;display:grid;place-items:center;position:relative}
+.door.soon{filter:saturate(.25) opacity(.75)}
+.door .lock{position:absolute;right:-8px;top:-8px}
+#gear{position:absolute;right:26px;top:22px;width:76px;height:76px;border-radius:50%;--c:#F3E6CC;--sh:#DCC9A6;display:grid;place-items:center}
+#gear svg.hold{position:absolute;inset:-6px;width:88px;height:88px;transform:rotate(-90deg)}
+.homebtn{position:absolute;left:24px;top:22px;width:80px;height:80px;border-radius:26px;--c:#FFF8EA;--sh:#E6D6B8;display:grid;place-items:center;z-index:25}
+
+/* keyboard */
+.kb{position:absolute;left:40px;right:40px;bottom:34px;height:300px;background:linear-gradient(#7A5C45,#5A412F);border-radius:30px;padding:26px 20px 20px;box-shadow:0 12px 0 #4A3527,0 24px 30px #0004}
+.kb .keys{position:relative;height:100%}
+.key{position:absolute;top:0;border-radius:0 0 18px 18px;touch-action:none;display:flex;align-items:flex-end;justify-content:center;transition:transform .06s}
+.key.w{height:100%;background:linear-gradient(#FFFDF8 70%,#EFE5D2);box-shadow:inset 0 -12px 0 #E6D6B8,inset -2px 0 0 #E6D6B833,0 3px 0 #3E2C20;border:2px solid #5A412F;border-top:0}
+.key.b{height:60%;background:linear-gradient(#4A4340,#2E2A28 60%);box-shadow:inset 0 -10px 0 #1C1918,0 4px 6px #0006;z-index:2;border-radius:0 0 12px 12px}
+.key.down{transform:translateY(4px)}
+.key.w.down{background:linear-gradient(#FFF6DC,#FFE9A8)}
+.key.glow::after{content:"";position:absolute;inset:6px 6px 14px;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#FFC94Dcc,#FFC94D33 60%,transparent 75%);animation:pulse 1.1s ease-in-out infinite alternate;pointer-events:none}
+.key.b.glow::after{inset:4px;background:radial-gradient(ellipse at 50% 70%,#FFC94D,#FFC94D55 60%,transparent 80%)}
+.key.soft{background:linear-gradient(#FFFDF8 30%,#F7E6D8)!important}
+.key.b.soft{background:linear-gradient(#6A5F5A,#4A4340)!important}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.key .lab{font-size:34px;font-weight:700;color:#B8A48C;margin-bottom:22px;opacity:0;transition:opacity .3s}
+.key.label .lab,.kb.letters .key .lab{opacity:1}
+.key .star{position:absolute;bottom:64px;width:22px;height:22px}
+.spark{position:absolute;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:30;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.note{position:absolute;pointer-events:none;z-index:30;animation:float 1.6s ease-out forwards}
+@keyframes float{to{transform:translate(var(--dx),-260px) rotate(var(--r));opacity:0}}
+
+/* lesson */
+.dots{position:absolute;left:50%;top:36px;transform:translateX(-50%);display:flex;gap:16px}
+.dots i{width:26px;height:26px;border-radius:50%;background:#FFF8EA;box-shadow:inset 0 -4px 0 #E6D6B8}
+.dots i.done{background:#F2B53A;box-shadow:inset 0 -4px 0 #C98A22}
+.dots i.now{background:#FFE9A8;box-shadow:inset 0 -4px 0 #F2B53A;transform:scale(1.25)}
+.songstrip{position:absolute;left:260px;right:60px;top:350px;height:120px;display:flex;align-items:center;gap:10px;justify-content:center}
+.songstrip i{width:52px;height:52px;border-radius:50%;background:#FFF8EA;box-shadow:inset 0 -5px 0 #E6D6B8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#C9B79F;transition:all .25s}
+.songstrip i.next{background:#FFE9A8;box-shadow:inset 0 -5px 0 #F2B53A,0 0 0 6px #FFF3C4;transform:scale(1.18)}
+.songstrip i.ok{background:#F2B53A;color:#fff;box-shadow:inset 0 -5px 0 #C98A22}
+
+/* celebrate */
+.stars{position:absolute;left:0;right:0;top:110px;display:flex;justify-content:center;gap:30px}
+.stars button{width:150px;height:150px;animation:starin .6s cubic-bezier(.3,1.7,.5,1) both}
+.stars button:nth-child(2){animation-delay:.35s;transform:translateY(-30px)}
+.stars button:nth-child(3){animation-delay:.7s}
+@keyframes starin{from{transform:scale(0) rotate(-90deg)}}
+
+/* map */
+#mapsvg{position:absolute;inset:0;width:100%;height:100%}
+.stone{cursor:pointer}
+.stone.cur .halo{animation:pulse 1.2s ease-in-out infinite alternate}
+.stone.shake{animation:shake .5s ease-in-out 2}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* grown-ups */
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.today div{background:#FFF8EA;border-radius:22px;padding:16px 18px;box-shadow:inset 0 -5px 0 #E6D6B8}
+.today b{display:block;font-size:34px;line-height:1.1}
+.today span{font-size:16px;color:#6B5E57}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chip{position:absolute;right:120px;top:34px;background:#FFF8EAcc;border-radius:16px;padding:6px 14px;font-size:15px;color:#6B5E57;z-index:40;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 1180 820" aria-hidden="true"></svg>
+  <svg id="snow" viewBox="0 0 1180 820" aria-hidden="true"></svg>
+  <div class="chip">Prototype</div>
+
+  <section class="screen" id="s-landing" aria-label="Loading">
+    <svg id="vine" viewBox="0 0 600 70" aria-hidden="true"></svg>
+    <button id="egg" class="clay" aria-label="Tap to play"><span class="ring"></span>
+      <svg width="76" height="76" viewBox="0 0 76 76"><path d="M24 14 L62 38 L24 62 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg>
+    </button>
+  </section>
+
+  <section class="screen" id="s-setup" aria-label="Grown-up setup">
+    <div class="panel">
+      <h2>Hello, grown-up!</h2>
+      <p>Three quick taps and you're done. Nothing leaves this iPad. You can change these later in the grown-ups' corner.</p>
+      <div class="q"><b>How old is your child?</b><div class="opts" data-k="age">
+        <button class="opt clay" data-v="4-5" aria-pressed="true">4–5</button>
+        <button class="opt clay" data-v="6-8" aria-pressed="false">6–8</button></div></div>
+      <div class="q"><b>How many keys does the piano have?</b><div class="opts" data-k="keys">
+        <button class="opt clay" data-v="32" aria-pressed="false"><svg width="58" height="26"><use href="#kb-ic"/></svg>32 <small>small</small></button>
+        <button class="opt clay" data-v="61" aria-pressed="true"><svg width="86" height="26"><use href="#kb-ic"/></svg>61 <small>keyboard</small></button>
+        <button class="opt clay" data-v="88" aria-pressed="false"><svg width="116" height="26"><use href="#kb-ic"/></svg>88 <small>full piano</small></button></div></div>
+      <div class="q"><b>How will she play?</b><div class="opts" data-k="listen">
+        <button class="opt clay" data-v="mic" aria-pressed="true"><svg width="58" height="26"><use href="#kb-ic"/></svg>On the real piano <small>the app listens</small></button>
+        <button class="opt clay" data-v="touch" aria-pressed="false">On the screen</button></div></div>
+      <p style="font-size:15px">In this prototype she plays on the screen either way. Listening to the real piano comes after the first playable lessons.</p>
+      <button class="go clay" id="setup-done">Done</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-home" aria-label="Pip's meadow">
+    <button id="play" class="clay attn" aria-label="Play the next lesson"><span class="ring"></span>
+      <svg width="120" height="120" viewBox="0 0 76 76"><path d="M24 14 L62 38 L24 62 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg></button>
+    <div class="doors">
+      <button class="door clay" id="d-map" aria-label="Map" style="--c:#F3E6CC;--sh:#DCC9A6"></button>
+      <button class="door clay" id="d-stage" aria-label="Pip's stage, free play" style="--c:#F4C9BD;--sh:#D9A090"></button>
+      <button class="door clay soon" id="d-stickers" aria-label="Sticker book, coming soon" style="--c:#CFE0F0;--sh:#A5BCD2"></button>
+    </div>
+    <button id="gear" class="clay" aria-label="Grown-ups: press and hold"></button>
+  </section>
+
+  <section class="screen" id="s-map" aria-label="Map">
+    <svg id="mapsvg" viewBox="0 0 1180 820"></svg>
+    <button class="homebtn clay" data-home aria-label="Home"></button>
+  </section>
+
+  <section class="screen" id="s-lesson" aria-label="Lesson">
+    <button class="homebtn clay" data-home aria-label="Stop and go home"></button>
+    <div class="dots" id="dots"></div>
+    <div class="songstrip" id="strip"></div>
+    <div class="kb" id="kb-lesson"><div class="keys"></div></div>
+  </section>
+
+  <section class="screen" id="s-celebrate" aria-label="Well done">
+    <div class="stars" id="stars"></div>
+  </section>
+
+  <section class="screen" id="s-stage" aria-label="Pip's stage">
+    <button class="homebtn clay" data-home aria-label="Home"></button>
+    <div class="kb letters-off" id="kb-stage"><div class="keys"></div></div>
+  </section>
+
+  <section class="screen" id="s-grown" aria-label="Grown-ups' corner">
+    <div class="panel">
+      <h2>Grown-ups' corner</h2>
+      <p>Today</p>
+      <div class="today" id="today"></div>
+      <p id="settings-line"></p>
+      <div class="row">
+        <button class="opt clay" id="g-day">Show daytime</button>
+        <button class="opt clay" id="g-eve">Show evening</button>
+        <button class="opt clay" id="g-snow">Snow on or off</button>
+        <button class="opt clay" id="g-letters">Letters on keys</button>
+      </div>
+      <div class="row">
+        <button class="opt clay" id="g-reset">Start over (first launch again)</button>
+      </div>
+      <p style="font-size:15px">Prototype: progress is kept only in this browser. The real app keeps it on the iPad and never sends it anywhere.</p>
+      <button class="go clay" id="g-back">Back to the meadow</button>
+    </div>
+  </section>
+
+  <div id="pip" aria-hidden="true"></div>
+  <div id="bubble" role="status"><span id="btext"></span><button class="ear clay" id="ear" aria-label="Say it again"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#8A6D4E"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#8A6D4E" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="kb-ic" viewBox="0 0 116 26" preserveAspectRatio="xMinYMid meet"><rect x="1" y="1" width="114" height="24" rx="5" fill="#fff" stroke="#6B4F3A" stroke-width="2"/><g fill="#2E2A28"><rect x="10" y="1" width="6" height="14"/><rect x="22" y="1" width="6" height="14"/><rect x="40" y="1" width="6" height="14"/><rect x="52" y="1" width="6" height="14"/><rect x="64" y="1" width="6" height="14"/><rect x="82" y="1" width="6" height="14"/><rect x="94" y="1" width="6" height="14"/></g></symbol>
+</defs></svg>
+
+<script>
+const ASSETS = __ASSETS__;
+const LINES = __LINES__;
+</script>
+<script>
+{
+/* ---------- palette (Soft Clay, round 2) ---------- */
+const PAL={
+  day:{sky0:'#F6F0E2',sky1:'#EAF1E2',far:'#C9DDB8',ground:'#93BC86',groundShade:'#7FA875',contact:'#5E7F57',path:'#F3E6CC',pathShade:'#DCC9A6',stone:'#FFF8EA',stoneShade:'#E6D6B8',cur:'#FFD66B',curEdge:'#C98A22',halo:'#FFF3C4',lock:'#DAD5CB',lockShade:'#C4BEB2',lockIcon:'#8A8273',star:'#F2B53A',starEmpty:'#E6D6B8',ink:'#3B3330',cloud:'#FFFDF8',leaf:'#7FAE6F',leafShade:'#6A985C',flower:'#F4A08A'},
+  eve:{sky0:'#2F3550',sky1:'#454A6E',far:'#3F4F66',ground:'#34504F',groundShade:'#2C4544',contact:'#1E302F',path:'#6E6A62',pathShade:'#57544F',stone:'#D8CFBD',stoneShade:'#B3A994',cur:'#F5C96A',curEdge:'#B88426',halo:'#F9E3A6',lock:'#7A7C8E',lockShade:'#66687A',lockIcon:'#4E5063',star:'#F2C46D',starEmpty:'#57544F',ink:'#F4EBDD',cloud:'#8E8FB5',leaf:'#3C5E55',leafShade:'#304E47',flower:'#C98C8C'}};
+const PIP={body:'#F7C843',hi:'#FFE07A',shade:'#E0A934',edge:'#B97F1F',belly:'#FFF1CC',beak:'#F0903C',eye:'#2B2421',blush:'#F4A08A',scarf:'#D9534F',scarfShade:'#B8433F',cap:'#8FA6D9',capShade:'#6F88C2'};
+const KEYCOL=['#E5533C','#F08A35','#F2C230','#9CCB5A','#3FB3A7','#8C6CC9','#E27BB0'];
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- saved state (this browser only) ---------- */
+const KEY='pianopals-proto-v1';
+let S={firstRun:true,done:0,stars:[],flowers:0,setup:{age:'4-5',keys:'61',listen:'mic'},found:0,songs:0,time:null,snow:null,letters:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const started=Date.now();
+const now=new Date();
+const autoEve=now.getHours()>=18||now.getHours()<6;
+const isEve=()=>S.time?S.time==='eve':autoEve;
+const autoSnow=(now.getMonth()===11)||(now.getMonth()===0&&now.getDate()<=6);
+const snowOn=()=>S.snow===null?autoSnow:S.snow;
+const P=()=>PAL[isEve()?'eve':'day'];
+
+/* ---------- clay renderer ---------- */
+function R(prefix){
+  let n=0;const defs=[];const grads=new Map();
+  const geomEl=(g,a='')=>g.t==='e'?`<ellipse cx="${g.cx}" cy="${g.cy}" rx="${g.rx}" ry="${g.ry}" ${a}/>`:g.t==='r'?`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="${g.r??0}" ${a}/>`:`<path d="${g.d}" ${a}/>`;
+  const grad=(fill,shade,hi)=>{const k=fill+shade+(hi||'');if(grads.has(k))return grads.get(k);const id=`${prefix}g${n++}`;grads.set(k,id);
+    defs.push(`<radialGradient id="${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${hi||mix(fill,'#ffffff',.35)}"/><stop offset=".5" stop-color="${fill}"/><stop offset="1" stop-color="${shade}"/></radialGradient>`);return id};
+  return{defs:()=>`<defs>${defs.join('')}</defs>`,geomEl,
+    lin(c0,c1){const id=`${prefix}l${n++}`;defs.push(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`);return `url(#${id})`},
+    soft(c,op=.6){const id=`${prefix}s${n++}`;defs.push(`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${op}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`);return `url(#${id})`},
+    obj(g,{fill,shade,hi,extra=''}){return geomEl(g,`fill="url(#${grad(fill,shade,hi)})" ${extra}`)},
+    contact(cx,cy,rx,c,op=.35){return `<ellipse cx="${cx+6}" cy="${cy+8}" rx="${rx}" ry="${rx*.3}" fill="${c}" opacity="${op}"/>`}};
+}
+
+/* ---------- Pip (from the round-2 Soft Clay design) ---------- */
+function pipSVG(pose='idle',cap=false){
+  const r=R('p');
+  const body={fill:PIP.body,shade:PIP.shade,hi:PIP.hi};
+  const wingC={fill:PIP.shade,shade:PIP.edge};
+  const happy=pose==='cheer',sleep=pose==='sleep',think=pose==='think',talk=pose==='talk'||happy;
+  const egg={t:'p',d:'M0 -185 C 56 -185 84 -122 82 -82 C 80 -30 46 -4 0 -4 C -46 -4 -80 -30 -82 -82 C -84 -122 -56 -185 0 -185 Z'};
+  const wingIdle={t:'p',d:'M-24 -108 C -62 -102 -74 -58 -46 -40 C -22 -50 -10 -80 -24 -108 Z'};
+  const wingUpL={t:'p',d:'M-34 -112 C -70 -126 -100 -160 -92 -186 C -70 -178 -40 -150 -22 -128 Z'};
+  const wingUpR={t:'p',d:'M60 -116 C 96 -132 120 -166 108 -190 C 88 -178 66 -150 50 -128 Z'};
+  const tail={t:'p',d:'M-74 -66 C -112 -82 -134 -58 -128 -36 C -108 -42 -90 -46 -70 -44 Z'};
+  const scarf={t:'p',d:'M-58 -94 C -22 -78 30 -78 70 -98 L 74 -80 C 32 -60 -22 -60 -60 -76 Z'};
+  const scarfTail={t:'p',d:'M-38 -80 C -60 -62 -72 -40 -64 -20 L -44 -26 C -50 -42 -42 -60 -26 -74 Z'};
+  const hat=sleep||cap;
+  const crest=hat?'':`<path d="M6 -184 C 2 -204 6 -228 12 -246" fill="none" stroke="${PIP.edge}" stroke-width="10" stroke-linecap="round"/><path d="M12 -246 C 44 -242 54 -220 40 -200 C 38 -214 28 -224 12 -224 Z" fill="${PIP.edge}"/>`;
+  const crestHead=r.obj({t:'e',cx:-6,cy:-186,rx:20,ry:14},{fill:PIP.shade,shade:PIP.edge,extra:'transform="rotate(-20 -6 -186)"'});
+  const eye=(x,y)=>happy?`<path d="M${x-9} ${y+3} Q ${x} ${y-11} ${x+9} ${y+3}" fill="none" stroke="${PIP.eye}" stroke-width="5" stroke-linecap="round"/>`
+    :sleep?`<path d="M${x-9} ${y} Q ${x} ${y+9} ${x+9} ${y}" fill="none" stroke="${PIP.eye}" stroke-width="5" stroke-linecap="round"/>`
+    :`<ellipse cx="${x}" cy="${y+(think?-2:0)}" rx="8" ry="12" fill="${PIP.eye}"/><circle cx="${x-2.5}" cy="${y-5+(think?-2:0)}" r="3.2" fill="#fff"/>`;
+  const beak=talk?`<path d="M74 -122 Q 102 -118 76 -110 Z" fill="${PIP.beak}"/><path d="M75 -106 Q 96 -102 74 -98 Z" fill="${mix(PIP.beak,'#000000',.12)}"/>`:`<path d="M74 -121 Q 104 -113 74 -103 Z" fill="${PIP.beak}"/>`;
+  const capEl=hat?`${r.obj({t:'p',d:'M-60 -158 C -46 -222 46 -230 64 -166 C 22 -178 -20 -176 -60 -158 Z'},{fill:PIP.cap,shade:PIP.capShade})}<path d="M40 -214 C 70 -214 84 -190 74 -170" fill="none" stroke="${PIP.capShade}" stroke-width="10" stroke-linecap="round"/><circle cx="74" cy="-166" r="11" fill="#fff"/>`:'';
+  const zz=sleep?`<text x="70" y="-232" font-family="Fredoka" font-size="30" fill="${PIP.edge}" opacity=".8">z</text><text x="94" y="-256" font-family="Fredoka" font-size="22" fill="${PIP.edge}" opacity=".6">z</text>`:'';
+  const tilt=think?-7:happy?0:8;
+  const g=`<g>${r.contact(0,-2,66,P().contact)}<g class="body">
+    <path d="M-18 -8 v8 M-26 2 h16 M16 -8 v8 M8 2 h16" stroke="${PIP.beak}" stroke-width="6" stroke-linecap="round"/>
+    <g transform="rotate(${tilt} 0 -90)">
+      ${r.obj(tail,wingC)}${happy?r.obj(wingUpR,wingC):''}${r.obj(egg,body)}
+      <ellipse cx="16" cy="-56" rx="44" ry="38" fill="${PIP.belly}" opacity=".95"/>
+      ${happy?r.obj(wingUpL,wingC):r.obj(wingIdle,wingC)}
+      ${crest}${crestHead}
+      ${r.obj(scarf,{fill:PIP.scarf,shade:PIP.scarfShade})}${r.obj(scarfTail,{fill:PIP.scarf,shade:PIP.scarfShade})}
+      ${eye(26,-128)}${eye(52,-124)}${beak}
+      <ellipse cx="54" cy="-100" rx="11" ry="6" fill="${PIP.blush}" opacity=".55"/>
+      ${capEl}${zz}
+      ${think?`<path d="M96 -200 q 0 -20 18 -20 q 18 0 18 16 q 0 12 -14 16 v8" fill="none" stroke="#3B3330" stroke-width="7" stroke-linecap="round" opacity=".6"/><circle cx="118" cy="-166" r="4.5" fill="#3B3330" opacity=".6"/>`:''}
+    </g></g></g>`;
+  return `<svg viewBox="-150 -280 300 300">${r.defs()}${g}</svg>`;
+}
+const pipEl=$('pip');
+let pose='idle';
+const pip={
+  set(p){if(p===pose&&pipEl.innerHTML)return;pose=p;pipEl.innerHTML=pipSVG(p,isEve()&&cur==='landing')},
+  at(x,y,s=1){pipEl.style.transform=`translate(${x-120}px,${y-230}px) scale(${s})`;pip.x=x;pip.y=y;pip.s=s},
+  mode(m){pipEl.className=m||''},
+  async hop(){pip.mode('');void pipEl.offsetWidth;pip.mode('hop');await wait(520);pip.mode('bob')}
+};
+
+/* ---------- scene: meadow, clouds, shrubs, flowers ---------- */
+function star(x,y,s,fill){const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?s*.48:s;pts.push(`${(x+Math.cos(a)*rr).toFixed(1)},${(y+Math.sin(a)*rr).toFixed(1)}`)}return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke-linejoin="round"/>`}
+function cloud(r,x,y,k,p){return `<g transform="translate(${x} ${y}) scale(${k})">${r.obj({t:'p',d:'M0 40 C -4 18 18 6 34 14 C 40 -6 76 -10 88 10 C 106 2 126 18 120 40 Z'},{fill:p.cloud,shade:mix(p.cloud,p.sky1,.6)})}</g>`}
+function shrub(r,x,y,k,p){return `<g transform="translate(${x} ${y}) scale(${k})">${r.contact(8,18,70,p.contact,.3)}${[[-30,0,34],[10,-14,40],[44,2,30]].map(([cx,cy,rr])=>r.obj({t:'e',cx,cy,rx:rr,ry:rr*.9},{fill:p.leaf,shade:p.leafShade})).join('')}</g>`}
+function flower(x,y,p,c,grow){return `<g transform="translate(${x} ${y}) scale(1.9)"><g ${grow?'class="grow"':''}><path d="M0 0 v-22" stroke="${p.leafShade}" stroke-width="5" stroke-linecap="round"/><ellipse cx="7" cy="-10" rx="7" ry="3.5" fill="${p.leaf}" transform="rotate(-30 7 -10)"/>${[0,1,2,3,4].map(i=>{const a=i*72*Math.PI/180;return `<circle cx="${(Math.cos(a)*9).toFixed(1)}" cy="${(-30+Math.sin(a)*9).toFixed(1)}" r="8" fill="${c}"/>`}).join('')}<circle cx="0" cy="-30" r="6" fill="${p.halo}"/></g></g>`}
+const FLOWER_SPOTS=[[200,700],[420,780],[1040,700],[120,770],[950,760],[540,780],[300,780],[1120,780],[40,700],[860,700]];
+const FLOWER_COLS=['#F4A08A','#F2B53A','#B9A2E0','#8FC1E3','#F4A08A','#F2B53A','#E27BB0','#9CCB5A','#B9A2E0','#8FC1E3'];
+let newFlower=-1;
+function drawScene(kind='meadow'){
+  const p=P(),r=R('sc');
+  let g=`<rect width="1180" height="820" fill="${r.lin(p.sky0,p.sky1)}"/>`;
+  if(isEve())g+=[[120,90],[300,60],[520,110],[760,70],[980,120],[1080,50],[420,40]].map(([x,y])=>star(x,y,6,'#F9E3A6')).join('')+`<circle cx="980" cy="130" r="44" fill="#F9E3A6"/><circle cx="998" cy="118" r="40" fill="${p.sky0}"/>`;
+  else g+=`<circle cx="1010" cy="120" r="70" fill="${r.soft('#FFE9A8',.9)}"/><circle cx="1010" cy="120" r="38" fill="#FFE07A"/>`;
+  g+=cloud(r,140,90,1.1,p)+cloud(r,640,60,.8,p)+cloud(r,860,170,.6,p);
+  g+=`<path d="M0 470 C 200 400 380 430 560 455 C 760 480 960 400 1180 440 L1180 820 L0 820 Z" fill="${p.far}"/>`;
+  g+=`<path d="M0 560 C 260 520 520 545 760 535 C 940 528 1080 515 1180 530 L1180 820 L0 820 Z" fill="${r.lin(p.ground,p.groundShade)}"/>`;
+  if(kind==='meadow'||kind==='landing'){
+    g+=shrub(r,90,520,1,p)+shrub(r,1090,515,.9,p)+shrub(r,880,560,.6,p);
+    if(kind==='landing')g+=`<g>${r.contact(590,690,150,p.contact,.3)}${r.obj({t:'e',cx:590,cy:680,rx:150,ry:42},{fill:p.stone,shade:p.stoneShade})}</g>`;
+    const nF=kind==='meadow'?Math.min(S.flowers,FLOWER_SPOTS.length):0;
+    for(let i=0;i<nF;i++)g+=flower(...FLOWER_SPOTS[i],p,FLOWER_COLS[i],i===newFlower);
+  }
+  $('scene').innerHTML=r.defs()+g;
+}
+function drawSnow(){
+  const el=$('snow');
+  if(!snowOn()){el.innerHTML='';return}
+  let s='<style>.f{animation:fall linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(860px)}}.grow{transform-origin:0 0;animation:grow 1.2s cubic-bezier(.3,1.6,.5,1) both}@keyframes grow{from{transform:scale(0)}}@media (prefers-reduced-motion:reduce){.f{display:none}}</style>';
+  for(let i=0;i<26;i++){const x=(i*97)%1180,d=9+(i*37)%9,del=-((i*53)%17);s+=`<circle class="f" cx="${x}" cy="0" r="${3+(i%3)*1.5}" fill="${isEve()?'#fff':'#C7D8EA'}" opacity=".9" style="animation-duration:${d}s;animation-delay:${del}s"/>`}
+  el.innerHTML=s;
+}
+document.head.insertAdjacentHTML('beforeend','<style>#scene .grow{transform-origin:0 0;animation:grow 1.2s cubic-bezier(.3,1.6,.5,1) .6s both}@keyframes grow{from{transform:scale(0)}}</style>');
+
+/* ---------- audio: real piano samples + Pip's recorded clips ---------- */
+const AC=window.AudioContext||window.webkitAudioContext;
+const ctx=new AC();
+const buf={};
+const SAMPLES={48:'C3',60:'C4',63:'Ds4',66:'Fs4',69:'A4',72:'C5',75:'Ds5'};
+let loaded=0;const total=Object.keys(ASSETS).length;
+const b64=s=>{const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer};
+const decode=d=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(d,res,rej);if(p&&p.catch)p.catch(rej)});
+const loading=Promise.all(Object.entries(ASSETS).map(async([k,v])=>{
+  try{buf[k]=await decode(b64(v))}catch(e){console.warn('decode',k,e)}
+  loaded++;drawVine(loaded/total);
+}));
+const master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+function piano(midi,when=0,vel=.8,dur=1.8){
+  const base=Object.keys(SAMPLES).map(Number).reduce((a,b)=>Math.abs(b-midi)<Math.abs(a-midi)?b:a);
+  const b=buf[SAMPLES[base]];if(!b)return;
+  const t=ctx.currentTime+when;
+  const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=2**((midi-base)/12);
+  const g=ctx.createGain();g.gain.setValueAtTime(vel,t);g.gain.setTargetAtTime(0,t+dur,.25);
+  s.connect(g).connect(master);s.start(t);s.stop(t+dur+1.5);
+}
+let vsrc=null,lastLine=null;
+function say(id){
+  const b=buf['v_'+id];lastLine=id;
+  showBubble(LINES[id]||'');
+  if(vsrc)try{vsrc.onended=null;vsrc.stop()}catch{}
+  pip.set('talk');
+  return new Promise(res=>{
+    if(!b){setTimeout(()=>{pip.set('idle');res()},1200);return}
+    const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);
+    s.onended=()=>{if(vsrc===s){vsrc=null;pip.set(pose==='talk'?'idle':pose)}res()};
+    vsrc=s;s.start();
+  });
+}
+$('ear').onclick=()=>lastLine&&say(lastLine);
+function showBubble(t){
+  const b=$('bubble');
+  if(!t){b.classList.remove('on');return}
+  $('btext').textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+  b.style.left=(pip.x+110*pip.s)+'px';b.style.top=(pip.y-170*pip.s-40)+'px';
+}
+
+/* ---------- keyboard ---------- */
+const WHITE=[0,2,4,5,7,9,11],NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function keyboard(el,from,to,onKey){
+  const keys=el.querySelector('.keys');
+  const whites=[];for(let m=from;m<=to;m++)if(WHITE.includes(m%12))whites.push(m);
+  const w=100/whites.length;let html='';
+  whites.forEach((m,i)=>{html+=`<div class="key w" data-m="${m}" style="left:${i*w}%;width:${w}%"><span class="lab">${NAMES[m%12]}</span>${m===60?`<svg class="star" viewBox="-12 -12 24 24">${star(0,0,11,'#F2B53A')}</svg>`:''}</div>`;
+    if(m+1<=to&&!WHITE.includes((m+1)%12))html+=`<div class="key b" data-m="${m+1}" style="left:${(i+1)*w-w*.31}%;width:${w*.62}%"></div>`});
+  keys.innerHTML=html;
+  const k=m=>keys.querySelector(`[data-m="${m}"]`);
+  keys.onpointerdown=e=>{const t=e.target.closest('.key');if(!t)return;e.preventDefault();const m=+t.dataset.m;
+    t.classList.add('down');setTimeout(()=>t.classList.remove('down'),160);piano(m);onKey(m,t)};
+  return{
+    glow(ms){keys.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));ms.forEach(m=>k(m)?.classList.add('glow'))},
+    label(ms){keys.querySelectorAll('.label').forEach(x=>x.classList.remove('label'));ms.forEach(m=>k(m)?.classList.add('label'))},
+    soft(m){const t=k(m);if(!t)return;t.classList.add('soft');setTimeout(()=>t.classList.remove('soft'),900)},
+    spark(m){const t=k(m);if(!t)return;const r=t.getBoundingClientRect(),st=$('stage').getBoundingClientRect(),sc=scale;
+      const x=(r.left+r.width/2-st.left)/sc,y=(r.top+r.height*.55-st.top)/sc;
+      for(let i=0;i<9;i++){const d=document.createElement('i');d.className='spark';const a=i/9*Math.PI*2;
+        d.style.cssText=`left:${x-8}px;top:${y-8}px;background:${['#FFC94D','#F4A08A','#9CCB5A','#8FC1E3'][i%4]};--dx:${Math.cos(a)*90}px;--dy:${Math.sin(a)*90-40}px`;
+        $('stage').appendChild(d);setTimeout(()=>d.remove(),800)}},
+    pos(m){const t=k(m);const r=t.getBoundingClientRect(),st=$('stage').getBoundingClientRect();return[(r.left+r.width/2-st.left)/scale,(r.top-st.top)/scale]},
+    clear(){this.glow([]);this.label([])}
+  };
+}
+
+/* ---------- screens and routing ---------- */
+let cur=null,run=0;
+const PIP_AT={landing:null,home:[330,560,1.05],map:null,lesson:[150,330,.85],celebrate:[590,720,1.2],stage:[590,430,1],setup:[1240,300,.6],grown:[1240,300,.6]};
+function go(name){
+  run++;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+name));
+  cur=name;showBubble('');
+  document.body.classList.toggle('eve',isEve());
+  drawSnow();
+  drawScene(name==='landing'?'landing':name==='map'?'plain':['lesson','stage','celebrate'].includes(name)?'plain':'meadow');
+  pip.mode('fly');pip.set('idle');
+  if(PIP_AT[name])pip.at(...PIP_AT[name]);
+  setTimeout(()=>cur===name&&pip.mode('bob'),900);
+  ({home:enterHome,map:enterMap,stage:enterStage,grown:enterGrown})[name]?.();
+}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(vsrc)try{vsrc.stop()}catch{};go('home')});
+const houseIcon=`<svg width="44" height="44" viewBox="0 0 44 44"><path d="M6 22 L22 8 L38 22" fill="none" stroke="#8A6D4E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20 V36 H33 V20" fill="#F3B9A8" stroke="#8A6D4E" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="26" width="8" height="10" rx="2" fill="#8A6D4E"/></svg>`;
+document.querySelectorAll('.homebtn').forEach(b=>b.innerHTML=houseIcon);
+
+/* ---------- landing ---------- */
+function drawVine(f){
+  const n=8,on=Math.round(f*n);let s=`<path d="M10 40 C 90 10 150 70 230 40 S 370 10 450 40 S 560 60 590 40" fill="none" stroke="#7FAE6F" stroke-width="6" stroke-linecap="round" stroke-dasharray="700" stroke-dashoffset="${700*(1-f)}" style="transition:stroke-dashoffset .3s"/>`;
+  for(let i=0;i<n;i++){const x=30+i*76,y=i%2?52:26,c=KEYCOL[i%7];
+    s+=i<on?`<g transform="translate(${x} ${y})" style="animation:pop .4s ease both"><ellipse cx="0" cy="8" rx="11" ry="8" fill="${c}" transform="rotate(-20)"/><path d="M9 6 V-22 q8 4 12 12" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></g>`:`<circle cx="${x}" cy="${y+8}" r="5" fill="#C9DDB8"/>`}
+  $('vine').innerHTML=s;
+  if(f>=1)setTimeout(()=>$('egg').classList.add('ready'),300);
+}
+async function landing(){
+  go('landing');
+  pip.mode('fly');pip.at(1300,-80,.6);pip.set(isEve()?'idle':'idle');pipEl.innerHTML=pipSVG('idle',isEve());
+  await wait(60);pip.at(590,690,1.1);
+  setTimeout(()=>pip.mode('bob'),950);
+  drawVine(loaded/total);
+}
+$('egg').onclick=async()=>{
+  try{await ctx.resume()}catch{}
+  $('egg').classList.remove('ready');$('egg').style.opacity=0;
+  [60,64,67,72].forEach((m,i)=>piano(m,i*.12,.6));
+  pip.set('cheer');await wait(500);
+  await say(S.firstRun?'hello.0':'hello.1');
+  await wait(300);
+  go(S.firstRun?'setup':'home');
+};
+
+/* ---------- setup ---------- */
+document.querySelectorAll('.opts').forEach(g=>{
+  g.querySelectorAll('.opt').forEach(b=>{b.setAttribute('aria-pressed',S.setup[g.dataset.k]===b.dataset.v);
+    b.onclick=()=>{g.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));S.setup[g.dataset.k]=b.dataset.v}})});
+$('setup-done').onclick=()=>{S.firstRun=false;save();go('home')};
+
+/* ---------- home ---------- */
+const doorIcons={
+  'd-map':`<svg width="96" height="96" viewBox="0 0 96 96"><path d="M14 78 C 30 60 20 44 42 40 S 70 28 80 14" fill="none" stroke="#DCC9A6" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 16"/>${[[16,76],[40,42],[78,16]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="8" fill="${i===1?'#FFD66B':'#FFF8EA'}" stroke="${i===1?'#C98A22':'#C9B79F'}" stroke-width="3"/>`).join('')}</svg>`,
+  'd-stage':`<svg width="96" height="96" viewBox="0 0 96 96"><path d="M8 10 H88 V22 H8Z" fill="#B8433F"/><path d="M8 22 C 8 50 20 66 30 74 L8 74Z M88 22 C 88 50 76 66 66 74 L88 74Z" fill="#D9534F"/><rect x="8" y="74" width="80" height="12" rx="4" fill="#8A6D4E"/><path d="M44 36 v24" stroke="#3B3330" stroke-width="4"/><ellipse cx="39" cy="61" rx="7" ry="5" fill="#3B3330"/><path d="M44 36 l12 4 v8 l-12 -4" fill="#3B3330"/></svg>`,
+  'd-stickers':`<svg width="96" height="96" viewBox="0 0 96 96"><rect x="14" y="14" width="68" height="70" rx="10" fill="#8FC1E3" stroke="#5E8DB0" stroke-width="4"/><path d="M48 14 V84" stroke="#5E8DB0" stroke-width="4"/>${star(31,40,11,'#F2B53A')}<circle cx="66" cy="40" r="9" fill="#F4A08A"/><circle cx="31" cy="66" r="9" fill="#9CCB5A"/>${star(66,66,11,'#E27BB0')}</svg><svg class="lock" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#FFF8EA"/><rect x="13" y="20" width="20" height="15" rx="3" fill="#8A8273"/><path d="M17 20 v-4 a6 6 0 0 1 12 0 v4" fill="none" stroke="#8A8273" stroke-width="4"/></svg>`};
+Object.entries(doorIcons).forEach(([id,s])=>$(id).innerHTML=s);
+$('gear').innerHTML=`<svg width="40" height="40" viewBox="0 0 24 24"><path fill="#8A6D4E" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6.1-1.1-.1-1.1 2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.9-1.1L15.8 2h-3.6l-.4 2.6a8 8 0 0 0-1.9 1.1l-2.4-1-2 3.4 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.4 2.4-1c.6.5 1.2.8 1.9 1.1l.4 2.6h3.6l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4 1 2-3.4-2-1.6z" transform="scale(.92) translate(1 1)"/></svg><svg class="hold" viewBox="0 0 88 88"><circle id="holdring" cx="44" cy="44" r="40" fill="none" stroke="#F2B53A" stroke-width="7" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg>`;
+let holdT=null,holdStart=0;
+function holdTick(){const f=Math.min(1,(performance.now()-holdStart)/3000);$('holdring').style.strokeDashoffset=251*(1-f);if(f>=1){holdEnd();go('grown')}else holdT=requestAnimationFrame(holdTick)}
+function holdEnd(){cancelAnimationFrame(holdT);holdT=null;$('holdring').style.strokeDashoffset=251}
+$('gear').onpointerdown=e=>{e.preventDefault();holdStart=performance.now();holdT=requestAnimationFrame(holdTick)};
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('gear').addEventListener(ev,()=>holdT&&holdEnd()));
+$('gear').onclick=()=>{if(!holdT&&cur==='home')showBubble('Grown-ups: press and hold for 3 seconds')};
+$('play').onclick=()=>{piano(72,0,.5);lesson()};
+$('d-map').onclick=()=>go('map');
+$('d-stage').onclick=()=>go('stage');
+$('d-stickers').onclick=()=>{$('d-stickers').animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:400})};
+async function enterHome(){
+  const my=run;
+  if(newFlower>=0){pip.set('cheer');await wait(1400);newFlower=-1;if(my!==run)return;pip.set('idle')}
+}
+
+/* ---------- map ---------- */
+const STONES=[[170,680],[330,600],[500,650],[650,560],[800,610],[950,520],[1040,400],[900,320],[730,360],[560,290]];
+let popStone=-1;
+function drawMap(){
+  const p=P(),r=R('m');
+  const d=STONES.reduce((s,[x,y],i)=>i?s+` S ${x-60} ${y+20} ${x} ${y}`:`M${x} ${y}`,'');
+  let g=`<path d="${d}" fill="none" stroke="${p.pathShade}" stroke-width="54" stroke-linecap="round" transform="translate(0 6)"/><path d="${d}" fill="none" stroke="${p.path}" stroke-width="46" stroke-linecap="round"/>`;
+  g+=shrub(r,90,470,.8,p)+shrub(r,1100,700,.9,p)+shrub(r,420,420,.6,p);
+  STONES.forEach(([x,y],i)=>{
+    const done=i<S.done,locked=i>S.done||i===popStone,curr=i===S.done&&!locked;
+    const fill=curr?p.cur:locked?p.lock:p.stone,shade=curr?p.curEdge:locked?p.lockShade:p.stoneShade;
+    g+=`<g class="stone ${curr?'cur':''} ${i===popStone?'shake':''}" data-i="${i}" style="transform-box:fill-box;transform-origin:center">`;
+    if(curr)g+=`<ellipse class="halo" cx="${x}" cy="${y}" rx="86" ry="44" fill="${r.soft(p.halo,.95)}"/>`;
+    g+=r.contact(x,y,58,p.contact,.3)+r.obj({t:'e',cx:x,cy:y,rx:60,ry:30},{fill,shade});
+    if(done)for(let k=0;k<3;k++)g+=star(x-30+k*30,y-44-(k===1?8:0),13,k<(S.stars[i]||0)?p.star:p.starEmpty);
+    if(locked)g+=`<g transform="translate(${x-12} ${y-16})"><rect x="0" y="10" width="24" height="18" rx="4" fill="${p.lockIcon}"/><path d="M5 10 v-4 a7 7 0 0 1 14 0 v4" fill="none" stroke="${p.lockIcon}" stroke-width="4"/></g>`;
+    g+='</g>';
+  });
+  $('mapsvg').innerHTML=r.defs()+g;
+  $('mapsvg').querySelectorAll('.stone').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;
+    if(i===S.done||i<S.done)lesson();else{s.classList.remove('shake');void s.getBBox();s.classList.add('shake');piano(55,0,.3)}});
+}
+async function enterMap(){
+  const my=run;
+  const target=Math.min(S.done,STONES.length-1);
+  if(popStone>=0){
+    const from=STONES[popStone-1]||STONES[0];pip.at(from[0],from[1]-6,.62);drawMap();
+    await wait(1100);if(my!==run)return;
+    piano(76,0,.5);piano(79,.12,.5);popStone=-1;drawMap();
+    await wait(400);pip.mode('fly');pip.at(STONES[target][0],STONES[target][1]-6,.62);await wait(900);if(my!==run)return;pip.set('cheer');pip.mode('bob');await wait(900);pip.set('idle');
+  }else{drawMap();pip.at(STONES[target][0],STONES[target][1]-6,.62)}
+}
+
+/* ---------- lesson 1: bunny ears, meet C, find C, Hot Cross Buns ---------- */
+let kbL;
+function dots(n){$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')}
+class Stop extends Error{}
+function waitKey(){const my=run;return new Promise((res,rej)=>{const chk=setInterval(()=>{if(my!==run){clearInterval(chk);keyWaiter=null;rej(new Stop())}},200);keyWaiter=m=>{clearInterval(chk);keyWaiter=null;res(m)}})}
+let keyWaiter=null;
+const lessonStats={helped:0};
+async function lesson(){
+  go('lesson');const my=run;const live=()=>{if(my!==run)throw new Stop()};
+  $('strip').innerHTML='';lessonStats.helped=0;
+  kbL=keyboard($('kb-lesson'),60,76,(m)=>{keyWaiter&&keyWaiter(m)});
+  $('kb-lesson').classList.toggle('letters',S.letters);
+  try{
+    // 1. bunny ears
+    dots(0);kbL.glow([61,63,73,75]);await say('story.bunny.0');live();
+    for(;;){const m=await waitKey();live();if([61,63,73,75].includes(m)){kbL.glow([]);kbL.spark(m);await say('find.right.group-bunny.0');break}kbL.soft(m);await say('find.miss.group-bunny.0');live()}
+    // 2. meet C
+    dots(1);kbL.glow([60,72]);kbL.label([60,72]);await say('story.c.0');live();
+    for(;;){const m=await waitKey();live();if(m%12===0){kbL.clear();kbL.spark(m);await say('meet.done.0');break}kbL.soft(m);await say('meet.miss.C.0');live()}
+    // 3. find C: hints fade glow -> letter -> nothing
+    dots(2);
+    for(let round=0;round<3;round++){
+      kbL.clear();if(round===0){kbL.glow([60,72]);kbL.label([60,72])}if(round===1)kbL.label([60,72]);
+      await say(`find.prompt.C.${round}`);live();let misses=0;
+      for(;;){const m=await waitKey();live();
+        if(m%12===0){kbL.clear();kbL.spark(m);S.found++;await say(misses>=2?'find.rightAfterHelp.0':`find.right.C.${round}`);break}
+        misses++;kbL.soft(m);
+        if(misses===1)await say('find.miss.C.0');
+        else{kbL.glow([60,72]);lessonStats.helped++;await say('find.help.0')}
+        live()}
+      await wait(300);
+    }
+    // 4. the song, with a backing band
+    dots(3);await song(live);
+    S.done=Math.max(S.done,1+Math.min(S.done,8));S.songs++;
+    const stars=lessonStats.helped===0?3:lessonStats.helped<3?2:1;
+    S.stars[S.done-1]=Math.max(S.stars[S.done-1]||0,stars);
+    S.flowers=Math.min(S.flowers+1,FLOWER_SPOTS.length);newFlower=S.flowers-1;popStone=S.done;save();
+    celebrate(stars);
+  }catch(e){if(!(e instanceof Stop))console.error(e)}
+}
+const HCB=[[64,1],[62,1],[60,2],[64,1],[62,1],[60,2],[60,.5],[60,.5],[60,.5],[60,.5],[62,.5],[62,.5],[62,.5],[62,.5],[64,1],[62,1],[60,2]];
+const BASS=m=>m===62?[43,55]:[36,48];
+async function song(live){
+  const strip=$('strip');
+  strip.innerHTML=HCB.map(([m])=>`<i>${NAMES[m%12]}</i>`).join('');
+  const dots=[...strip.children];
+  await say('song.listenFirst.0');live();
+  // Pip plays it first, with lights and the band
+  pip.mode('dance');const beat=.42;let t=0;
+  HCB.forEach(([m,d],i)=>{piano(m,t,.75);if(i%3===0||d>=2)BASS(m).forEach(b=>piano(b,t,.32,1.4));
+    setTimeout(()=>{if(cur!=='lesson')return;kbL.glow([m]);dots.forEach((x,j)=>x.classList.toggle('next',j===i))},t*1000);t+=d*beat*1.6});
+  await wait(t*1000+500);live();kbL.glow([]);dots.forEach(x=>x.classList.remove('next'));pip.mode('bob');
+  await say('song.yourTurn.0');live();
+  let lastHint=0;
+  for(let i=0;i<HCB.length;i++){
+    const [want]=HCB[i];kbL.glow([want]);dots.forEach((x,j)=>x.classList.toggle('next',j===i));
+    for(;;){const m=await waitKey();live();
+      if(m===want||m%12===want%12){dots[i].classList.remove('next');dots[i].classList.add('ok');kbL.spark(m);
+        if(i%3===0||HCB[i][1]>=2)BASS(want).forEach(b=>piano(b,0,.32,1.4));
+        if(i%4===0){pip.mode('');void pipEl.offsetWidth;pip.mode('hop');setTimeout(()=>pip.mode('bob'),520)}break}
+      kbL.soft(m);if(performance.now()-lastHint>4000){lastHint=performance.now();say('song.hint.0')}}
+  }
+  kbL.glow([]);
+  [48,52,55,60].forEach(m=>piano(m,0,.35,2.2));[72,76,79].forEach((m,i)=>piano(m,.15+i*.1,.45));
+  pip.mode('dance');await say('song.done.0');live();await wait(800);pip.mode('bob');
+}
+
+/* ---------- celebrate ---------- */
+async function celebrate(n){
+  go('celebrate');const my=run;pip.set('cheer');
+  $('stars').innerHTML=[0,1,2].map(i=>`<button aria-label="Star"><svg viewBox="-60 -60 120 120" width="150" height="150">${star(0,4,56,'#C98A22')}${star(0,0,56,i<n?'#F2B53A':'#E6D6B8')}${i<n?`<circle cx="-16" cy="-18" r="10" fill="#FFF3C4" opacity=".8"/>`:''}</svg></button>`).join('');
+  [72,76,79].forEach((m,i)=>setTimeout(()=>my===run&&i<n&&piano(m,0,.5),350*i+300));
+  await wait(1300);if(my!==run)return;
+  say('celebrate.0');
+  $('stars').querySelectorAll('button').forEach(b=>b.onclick=()=>{piano(84,0,.4);go('map')});
+}
+
+/* ---------- Pip's stage: free play ---------- */
+let kbS;
+function enterStage(){
+  pip.mode('bob');
+  kbS=keyboard($('kb-stage'),48,76,(m)=>{
+    pip.mode('');void pipEl.offsetWidth;pip.mode('dance');clearTimeout(enterStage.t);enterStage.t=setTimeout(()=>pip.mode('bob'),900);
+    if(Math.random()<.3)pip.set('cheer');else pip.set('idle');
+    const [x,y]=kbS.pos(m);const n=document.createElement('div');n.className='note';const c=KEYCOL[WHITE.indexOf(m%12)>=0?WHITE.indexOf(m%12):(WHITE.indexOf(m%12-1))];
+    n.innerHTML=`<svg width="54" height="64" viewBox="-10 -40 40 50"><ellipse cx="0" cy="0" rx="9" ry="7" fill="${c}" transform="rotate(-20)"/><path d="M8 -2 V-34 q9 4 14 14" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`;
+    n.style.cssText=`left:${x-27}px;top:${y-60}px;--dx:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*40}deg`;
+    $('stage').appendChild(n);setTimeout(()=>n.remove(),1700);
+  });
+  $('kb-stage').classList.toggle('letters',S.letters);
+}
+
+/* ---------- grown-ups ---------- */
+function enterGrown(){
+  $('g-letters').textContent=S.letters?'Letters on keys: on':'Letters on keys: off';
+  const mins=Math.max(1,Math.round((Date.now()-started)/60000));
+  $('today').innerHTML=[[`${mins} min`,'playing today (this visit)'],[`${S.found}`,'times she found C'],[`${S.songs}`,S.songs===1?'song finished':'songs finished']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('settings-line').textContent=`Set up for ages ${S.setup.age}, a ${S.setup.keys}-key ${S.setup.keys==='88'?'piano':'keyboard'}, playing ${S.setup.listen==='mic'?'on the real piano':'on the screen'}. Looks: ${isEve()?'evening':'daytime'}${snowOn()?', with snow':''}.`;
+}
+$('g-back').onclick=()=>go('home');
+$('g-day').onclick=()=>{S.time='day';save();go('grown')};
+$('g-eve').onclick=()=>{S.time='eve';save();go('grown')};
+$('g-snow').onclick=()=>{S.snow=!snowOn();save();drawSnow();enterGrown()};
+$('g-letters').onclick=()=>{S.letters=!S.letters;save();$('g-letters').textContent=S.letters?'Letters on keys: on':'Letters on keys: off'};
+$('g-reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{};location.reload()};
+
+/* ---------- fit the iPad-shaped stage to any window ---------- */
+let scale=1;
+function fit(){const st=$('stage');scale=Math.min(innerWidth/1180,innerHeight/820);st.style.transform=`scale(${scale}) translate(-50%,-50%)`;st.style.transformOrigin='0 0';st.style.left='50%';st.style.top='50%';
+  st.style.transform=`translate(-${590*scale}px,-${410*scale}px) scale(${scale})`}
+addEventListener('resize',fit);fit();
+drawSnow();
+landing();
+window.__proto={get cur(){return cur},get waiting(){return !!keyWaiter},get S(){return S}};
+}
+</script>
+</body>
+</html>
