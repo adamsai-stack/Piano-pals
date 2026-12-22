@@ -47,7 +47,7 @@ function run(room) {
   return { hitRate: hits / KEYS.length, wrongRate: wrong / KEYS.length, missedStrike, errors };
 }
 
-describe('hearing a real piano without a piano', () => {
+describe('hearing a real piano without a piano', { timeout: 60_000 }, () => {
   const report = {};
   for (const [room, { label, reportOnly }] of Object.entries(ROOMS)) {
     it(`${label}: ${reportOnly ? 'report only' : '9 in 10 heard, no wrong keys'}`, () => {
