@@ -1,0 +1,342 @@
+/* Piano Pals app: Soft Clay look (D-015). Same-origin only (CSP): no inline styles anywhere. */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('../../vendor/fonts/fredoka-latin.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+:root {
+  --ink: #3b3330;
+  --cream: #fffdf8;
+  --stone: #fff8ea;
+  --stone-shade: #e6d6b8;
+  --sun: #ffd66b;
+  --sun-edge: #c98a22;
+  --sun-hi: #fff3c4;
+  --brown: #8a6d4e;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: #eaf1e2;
+  color: var(--ink);
+  font-family: Fredoka, ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  touch-action: manipulation;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 4px solid var(--sun-edge);
+  outline-offset: 6px;
+}
+
+/* The meadow fills the whole screen; the 1180×820 stage is scaled to fit inside it. */
+#scene,
+#scene svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.screen.on {
+  display: block;
+  animation: page-in 0.45s ease both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+/* Clay objects: one highlight, one shade, and they press down when touched. */
+.clay {
+  --c: var(--stone);
+  --sh: var(--stone-shade);
+  --hi: #ffffff88;
+  background: radial-gradient(circle at 34% 28%, var(--hi), transparent 45%), var(--c);
+  box-shadow:
+    inset -6px -10px 0 #0000000d,
+    0 10px 0 var(--sh),
+    0 18px 22px #5e7f5733;
+  transition: transform 0.08s;
+}
+.clay:active {
+  transform: translateY(6px);
+  box-shadow:
+    inset -6px -10px 0 #0000000d,
+    0 4px 0 var(--sh),
+    0 8px 12px #5e7f5733;
+}
+
+/* The big yellow egg: the one thing to tap. */
+.egg {
+  --c: var(--sun);
+  --sh: var(--sun-edge);
+  --hi: var(--sun-hi);
+  position: absolute;
+  width: 220px;
+  height: 160px;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  display: grid;
+  place-items: center;
+  animation: wobble 1.8s ease-in-out 0.6s infinite;
+}
+.egg svg {
+  width: 84px;
+  height: 84px;
+}
+.egg .play {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+.egg .ring {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 6px solid var(--sun-hi);
+  opacity: 0;
+  animation: ring 1.8s ease-out infinite;
+}
+@keyframes wobble {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  70% {
+    rotate: -6deg;
+  }
+  80% {
+    rotate: 6deg;
+  }
+  90% {
+    rotate: -3deg;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+#start {
+  left: 480px;
+  top: 220px;
+}
+#start[disabled] {
+  opacity: 0.55;
+  animation: none;
+}
+#start[disabled] .ring {
+  display: none;
+}
+#stone {
+  position: absolute;
+  left: 420px;
+  top: 620px;
+  width: 340px;
+  height: 120px;
+}
+
+/* Pip: 260 px box, feet at (130, 243). Each screen places her. */
+#pip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 260px;
+  height: 260px;
+  transform-origin: 130px 243px;
+  transition: transform 0.9s cubic-bezier(0.5, -0.2, 0.3, 1.3);
+  pointer-events: none;
+}
+#pip svg,
+#resume-pip svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-screen='start'] #pip {
+  transform: translate(460px, 437px) scale(1.1);
+}
+[data-screen='home'] #pip {
+  transform: translate(460px, 357px) scale(1.25);
+  pointer-events: auto;
+  cursor: pointer;
+}
+#pip .pip-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bob 2.6s ease-in-out infinite;
+}
+#pip[data-pose='cheer'] .pip-body {
+  animation: hop 0.55s ease-out;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-50px);
+  }
+  80% {
+    transform: translateY(4px) scaleY(0.94);
+  }
+}
+
+/* Speech bubble: shows Pip's line for grown-ups; the ear button says it again. */
+#bubble {
+  position: absolute;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px 16px 22px;
+  background: var(--cream);
+  border-radius: 28px;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow:
+    0 8px 0 var(--stone-shade),
+    0 16px 24px #0002;
+  animation: pop 0.3s ease both;
+}
+#bubble[hidden] {
+  display: none;
+}
+#bubble::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  margin-top: -12px;
+  border: 12px solid transparent;
+  border-right: 16px solid var(--cream);
+  border-left: 0;
+}
+[data-screen='start'] #bubble {
+  left: 740px;
+  top: 440px;
+}
+[data-screen='home'] #bubble {
+  left: 760px;
+  top: 300px;
+}
+.ear {
+  --c: #f3e6cc;
+  --sh: #dcc9a6;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ear svg {
+  width: 30px;
+  height: 30px;
+}
+.ear-fill {
+  fill: var(--brown);
+}
+.ear-line {
+  fill: none;
+  stroke: var(--brown);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* "Sound took a nap": shown when iPadOS pauses our sound. One tap brings it back. */
+.gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #2f3550cc;
+  z-index: 10;
+}
+.gate[hidden] {
+  display: none;
+}
+.gate-card {
+  position: relative;
+  width: 360px;
+  height: 500px;
+}
+#resume-pip {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  width: 260px;
+  height: 260px;
+}
+#resume-btn {
+  left: 70px;
+  top: 320px;
+}
+
+/* ?testmode=1 and reduced motion: nothing moves. */
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

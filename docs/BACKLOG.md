@@ -31,7 +31,7 @@ Owner(s): tech-lead     Size: S
 ## Phase 1a — "First notes" (in build order)
 
 ```
-ID: ST-003   Status: approved
+ID: ST-003   Status: in review
 As a 4–5 yr old, I want to tap one big button and hear Pip greet me so that I can start without reading.
 - Given first launch, when she taps the big start button, then sound unlocks and Pip says hello.
 - Given ?testmode=1, then animations are off, the clock and randomness are fixed, and audio/voice/mic are fakes.

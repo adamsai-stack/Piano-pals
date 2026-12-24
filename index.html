@@ -2,13 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
     <title>Piano Pals</title>
-    <meta http-equiv="refresh" content="0; url=phase0/" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Piano Pals" />
+    <meta name="theme-color" content="#EAF1E2" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <link rel="preload" href="vendor/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="src/app/app.css" />
+    <script src="vendor/Tone.js"></script>
+    <script type="module" src="src/app/main.js"></script>
   </head>
   <body>
-    <p>Piano Pals is in Phase 0. <a href="phase0/">Open the iPad checks</a>.</p>
+    <div id="scene"></div>
+    <div id="stage" data-screen="start">
+      <section id="s-start" class="screen on" aria-label="Start">
+        <div id="stone"></div>
+        <button id="start" class="clay egg" aria-label="Tap to play">
+          <span class="ring"></span>
+          <svg viewBox="0 0 76 76" aria-hidden="true"><path class="play" d="M24 14 L62 38 L24 62 Z" /></svg>
+        </button>
+      </section>
+      <section id="s-home" class="screen" aria-label="Pip's meadow"></section>
+      <div id="pip"></div>
+      <div id="bubble" role="status" hidden>
+        <span id="btext"></span>
+        <button id="ear" class="clay ear" aria-label="Say it again">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="ear-fill" d="M4 9v6h4l5 4V5L8 9H4z" />
+            <path class="ear-line" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="resume" class="gate" hidden>
+      <div class="gate-card">
+        <div id="resume-pip"></div>
+        <button id="resume-btn" class="clay egg" aria-label="Tap to continue">
+          <span class="ring"></span>
+          <svg viewBox="0 0 76 76" aria-hidden="true"><path class="play" d="M24 14 L62 38 L24 62 Z" /></svg>
+        </button>
+      </div>
+    </div>
+    <noscript>Piano Pals needs JavaScript turned on.</noscript>
   </body>
 </html>
