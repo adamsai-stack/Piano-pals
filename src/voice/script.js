@@ -40,14 +40,17 @@ export function createScript(script, { random = Math.random } = {}) {
   }
   return {
     has: (id, target) => !!variants(id, target),
-    /** Returns { id, text, clip } or null if the script has no such line (or not for this target). */
-    line(id, { target } = {}) {
+    /** Returns { id, text, clip } or null if the script has no such line (or not for this target).
+     *  `variant` picks one variant on purpose; otherwise it is random and never the last one again. */
+    line(id, { target, variant } = {}) {
       const found = variants(id, target);
       if (!found) return null;
       const { key, list } = found;
       const slot = clipName(id, key);
       let n = Math.floor(random() * list.length);
       if (list.length > 1 && n === last.get(slot)) n = (n + 1) % list.length;
+      // A caller may ask for one variant on purpose (e.g. "Hello again!" only on a return visit).
+      if (Number.isInteger(variant) && variant >= 0 && variant < list.length) n = variant;
       last.set(slot, n);
       return { id, text: list[n], clip: clipName(id, key, n) };
     },

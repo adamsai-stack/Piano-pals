@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 0.1.0: the real app starts here (ST-003). The home page is now the Soft Clay start screen: one big yellow egg unlocks sound, a C–E–G chime plays and Pip says hello ("Hello again!" on a return visit). If iPadOS pauses the sound, sleepy Pip and one tap bring it back. Fredoka font bundled. The Phase 0 checks stay at `/phase0/`.
+
 - Mic tests without a piano: real recorded piano notes in six simulated rooms, and a browser test that feeds a recorded Hot Cross Buns in as the microphone.
 
 - Phase 0 v0.0.3: turning the mic on or off no longer covers the page with "Sound took a nap" (bug from v0.0.2); e2e test with a fake mic.
