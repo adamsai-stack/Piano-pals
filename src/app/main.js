@@ -7,6 +7,7 @@ import { createClipVoice } from '../audio/voice.js';
 import { createScript } from '../voice/script.js';
 import { openStore } from '../state/idb.js';
 import { pipSVG } from '../ui/pip.js';
+import { createKeyboard } from '../ui/keyboard.js';
 import { meadowSVG } from '../ui/scene.js';
 import { painter, PALETTE } from '../ui/clay.js';
 import { VERSION } from '../version.js';
@@ -113,7 +114,9 @@ $('start').addEventListener('click', async () => {
   show('home', { keepBubble: true });
 });
 
-// Home is a placeholder until ST-016: Pip waits in the meadow and chirps when tapped.
+// Home is a placeholder until ST-016: Pip waits above the piano and chirps when tapped; every key plays.
+const keyboard = createKeyboard($('home-kb'), { onKey: (midi) => audio.play(midi), labels: 'letters' });
+keyboard.show([60, 64, 67]); // around middle C until lessons choose their notes
 pipEl.addEventListener('click', () => screen === 'home' && say('hello', { variant: 2 }));
 
 // ---------- "Sound took a nap": iPadOS paused our audio ----------
@@ -155,4 +158,5 @@ if (flags.test)
     get started() {
       return started;
     },
+    keyboard,
   };
