@@ -59,7 +59,7 @@ Owner(s): ux-pip, tech-lead     Size: M     Needs: design pick (domino C1)
 ```
 
 ```
-ID: ST-006   Status: approved
+ID: ST-006   Status: done
 As a 4–5 yr old, I want each lesson to be a short series of games so that I learn one new thing at a time.
 - Given lessons.json, then the lesson engine runs the listed phases in order, shows progress dots, and finishes in 6–8 min for the 4–5 band.
 - When she closes mid-lesson (X), then her place is saved and the lesson resumes at that phase.
@@ -68,7 +68,7 @@ Owner(s): tech-lead, piano-teacher     Size: L
 ```
 
 ```
-ID: ST-007   Status: approved
+ID: ST-007   Status: done
 As a 4–5 yr old, I want "Find it!" games where hints fade so that I learn to find keys on my own.
 - Given 5 rounds, then hints go glow → label only → nothing, slowly (4–5 band).
 - Given a miss, then the key she pressed lights gently, Pip gives a hint, and there is no buzzer or red X.
@@ -79,7 +79,7 @@ Owner(s): tech-lead, piano-teacher, ux-pip     Size: M
 ```
 
 ```
-ID: ST-008   Status: approved
+ID: ST-008   Status: done
 As a 4–5 yr old, I want to copy short patterns Pip plays so that I train my ear and memory.
 - Given an echo round, then Pip plays 2–3 notes with lights, then she copies them.
 - Given later rounds, then lights turn off and she copies by ear.
@@ -88,7 +88,7 @@ Owner(s): tech-lead, piano-teacher     Size: M
 ```
 
 ```
-ID: ST-009   Status: approved
+ID: ST-009   Status: in review
 As a 4–5 yr old, I want to play a whole song with the next note glowing so that I feel like a real piano player.
 - Given song mode at ★, then Pip plays the song first with lights, then the next note glows on her turn.
 - When she plays the right note, then it sparkles and the song moves on; when she plays another note, the song waits with a soft hint.
@@ -116,7 +116,7 @@ Owner(s): ux-pip, piano-teacher     Size: S
 ```
 
 ```
-ID: ST-012   Status: approved
+ID: ST-012   Status: done
 As a parent, I want her progress kept on the iPad so that she never loses what she has done.
 - Given progress in IndexedDB with schemaVersion 1, when the app is closed, restarted or unused for a week, then progress is still there.
 - Given storage is full or unavailable, then the app still works for the session and does not crash.

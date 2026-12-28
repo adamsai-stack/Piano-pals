@@ -25,12 +25,32 @@
     <div id="stage" data-screen="start">
       <section id="s-start" class="screen on" aria-label="Start">
         <div id="stone"></div>
-        <button id="start" class="clay egg" aria-label="Tap to play">
+        <button id="start" class="clay egg" aria-label="Tap to play" hidden>
           <span class="ring"></span>
           <svg viewBox="0 0 76 76" aria-hidden="true"><path class="play" d="M24 14 L62 38 L24 62 Z" /></svg>
         </button>
       </section>
-      <section id="s-home" class="screen" aria-label="Pip's meadow"><div id="home-kb"></div></section>
+      <section id="s-home" class="screen" aria-label="Pip's meadow">
+        <button id="play" class="clay star-btn" aria-label="Play">
+          <span class="ring"></span>
+          <svg viewBox="-60 -60 120 120" aria-hidden="true">
+            <path class="star-shape" d="M0 -54 L15 -18 L52 -16 L23 8 L33 46 L0 25 L-33 46 L-23 8 L-52 -16 L-15 -18 Z" />
+            <path class="play" d="M-11 -14 L17 0 L-11 14 Z" />
+          </svg>
+        </button>
+        <div id="reward" hidden></div>
+      </section>
+      <section id="s-lesson" class="screen" aria-label="Lesson">
+        <button id="close" class="clay close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
+        </button>
+        <div id="dots" aria-hidden="true"></div>
+        <button id="next" class="clay egg" aria-label="Keep going" hidden>
+          <span class="ring"></span>
+          <svg viewBox="0 0 76 76" aria-hidden="true"><path class="play" d="M24 14 L62 38 L24 62 Z" /></svg>
+        </button>
+      </section>
+      <div id="kb"></div>
       <div id="pip"></div>
       <div id="bubble" role="status" hidden>
         <span id="btext"></span>

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Lessons (ST-006 to ST-009, ST-012).** A golden Play star on the home screen opens her next lesson. Lessons run from `data/lessons.json` with progress dots, "Find it!" rounds whose hints fade, echo rounds where she copies Pip, song mode, and a big "keep going" button between parts. Closing saves her place; finishing saves stars (replays never lose any) and the next Play opens the next lesson.
+- Pip demonstrates high and low on keys that are on screen, so the lights show.
+- Fix: the yellow start egg only appears once it responds, so an early tap on a slow iPad is never ignored.
+- Fix: the progress dots no longer cover the close button.
+- Tests: the journey test plays a whole lesson the way a child does (tap what glows, have a go when nothing does), checks it never leaves her with nothing to tap, and covers closing and resuming.
+
 - Pip's moods (ST-005): idle, talking, cheering, hopping, thinking and sleepy. She hops three times for her first note; the ear button repeats her line; she never says the same line twice in a row.
 
 - Pip's hello now tells her what to do ("Tap the star to play!") instead of asking a question she can't answer out loud.
