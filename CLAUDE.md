@@ -19,7 +19,10 @@ Use the agents in `.claude/agents/`:
 - Don't block on Adam: when a domino needs him, move to another one and log any guess in `docs/ASSUMPTIONS.md`.
 - Never push to `main`. Merge a PR only when Adam asks for that PR in chat ("merge it"), and only with CI green (squash merge). One story per branch and PR.
 - Conventional Commits, story ID in every PR.
-- Run `npm run lint`, `npm test`, `npm run songs:check` and `npm run e2e` before opening a PR.
+- Run `npm run lint`, `npm test`, `npm run songs:check` and `npm run e2e` before opening a PR. Read the full
+  per-test list (`--reporter=list`), never just the last line.
+- Every kid-facing change updates `tests/e2e/journey.spec.js`: her whole session with real touch taps at iPad
+  size, and after every step one obvious thing to tap next (no dead ends).
 - Kid-facing features must work without reading.
 - No kids' names, photos or recordings in the repo. `usage/` is git-ignored.
 - Bundled songs: public domain or original only.

@@ -7,6 +7,7 @@ import { createClipVoice } from '../audio/voice.js';
 import { createScript } from '../voice/script.js';
 import { openStore } from '../state/idb.js';
 import { pipSVG } from '../ui/pip.js';
+import { createKeyboard } from '../ui/keyboard.js';
 import { meadowSVG } from '../ui/scene.js';
 import { painter, PALETTE } from '../ui/clay.js';
 import { VERSION } from '../version.js';
@@ -111,9 +112,28 @@ $('start').addEventListener('click', async () => {
   await new Promise((r) => setTimeout(r, flags.noAnim ? 0 : 450));
   await say('hello', { variant: visits ? 1 : 0 }); // "Hello again!" only for a returning player
   show('home', { keepBubble: true });
+  keyboard.glow([60]); // always a next step: the star key glows until she plays
 });
 
-// Home is a placeholder until ST-016: Pip waits in the meadow and chirps when tapped.
+// Home is a placeholder until ST-016: Pip waits above the piano and chirps when tapped; every key plays.
+let cheered = false;
+const keyboard = createKeyboard($('home-kb'), {
+  onKey: (midi) => {
+    keyboard.glow([]); // the screen answers her finger first, even if sound has a problem
+    try {
+      audio.play(midi);
+    } catch (e) {
+      console.warn('play failed', e);
+    }
+    if (!cheered) {
+      cheered = true;
+      pose('cheer');
+      setTimeout(() => pose('idle'), 900);
+    }
+  },
+  labels: 'letters',
+});
+keyboard.show([60, 64, 67]); // around middle C until lessons choose their notes
 pipEl.addEventListener('click', () => screen === 'home' && say('hello', { variant: 2 }));
 
 // ---------- "Sound took a nap": iPadOS paused our audio ----------
@@ -155,4 +175,5 @@ if (flags.test)
     get started() {
       return started;
     },
+    keyboard,
   };

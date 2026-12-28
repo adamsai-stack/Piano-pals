@@ -200,7 +200,6 @@ button:focus-visible {
   transform: translate(460px, 437px) scale(1.1);
 }
 [data-screen='home'] #pip {
-  transform: translate(460px, 357px) scale(1.25);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -260,10 +259,6 @@ button:focus-visible {
 [data-screen='start'] #bubble {
   left: 740px;
   top: 440px;
-}
-[data-screen='home'] #bubble {
-  left: 760px;
-  top: 300px;
 }
 .ear {
   --c: #f3e6cc;
@@ -339,4 +334,143 @@ button:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- the on-screen piano (ST-004) ---------- */
+.kb {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 30px;
+  height: 330px;
+  padding: 14px 20px 20px;
+  border-radius: 30px;
+  background: linear-gradient(#7a5c45, #5a412f);
+  box-shadow:
+    0 12px 0 #4a3527,
+    0 24px 30px #0004;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kb-mini {
+  height: 22px;
+  flex: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.kb-mini svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kb-mini rect {
+  fill: #fffdf8;
+  opacity: 0.55;
+}
+.kb-mini rect.mc {
+  fill: #f2b53a;
+  opacity: 0.9;
+}
+.kb-mini rect.win {
+  fill: none;
+  stroke: #ffd66b;
+  stroke-width: 4;
+  opacity: 1;
+  vector-effect: non-scaling-stroke;
+}
+.kb-keys {
+  position: relative;
+  flex: 1;
+  touch-action: none;
+}
+.key {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  transition: transform 0.05s;
+}
+.key.w {
+  height: 100%;
+  border: 2px solid #5a412f;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(#fffdf8 70%, #efe5d2);
+  box-shadow:
+    inset 0 -12px 0 #e6d6b8,
+    0 3px 0 #3e2c20;
+}
+.key.b {
+  height: 60%;
+  z-index: 2;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(#4a4340, #2e2a28 60%);
+  box-shadow:
+    inset 0 -10px 0 #1c1918,
+    0 4px 6px #0006;
+}
+.key.w.tinted {
+  background: linear-gradient(#fffdf8 55%, color-mix(in srgb, var(--tint) 45%, #fffdf8));
+}
+.key.lit {
+  transform: translateY(4px);
+}
+.key.w.lit {
+  background: linear-gradient(#fff6dc, #ffe9a8);
+  box-shadow:
+    inset 0 -6px 0 #f2c94d,
+    0 1px 0 #3e2c20;
+}
+.key.b.lit {
+  background: linear-gradient(#6a5f5a, #4a4340);
+}
+.key.glow::after {
+  content: '';
+  position: absolute;
+  inset: 6px 6px 14px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 70%, #ffc94dcc, #ffc94d33 60%, transparent 75%);
+  animation: key-pulse 1.1s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.key.b.glow::after {
+  inset: 4px;
+  background: radial-gradient(ellipse at 50% 70%, #ffc94d, #ffc94d55 60%, transparent 80%);
+}
+@keyframes key-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.key .lab {
+  margin-bottom: 24px;
+  font-size: 34px;
+  font-weight: 700;
+  color: #b8a48c;
+  pointer-events: none;
+}
+.key.label .lab {
+  color: #8a6d4e;
+}
+.kb-star {
+  position: absolute;
+  bottom: 70px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+/* Home (placeholder until ST-016): Pip above the keyboard. */
+[data-screen='home'] #pip {
+  transform: translate(60px, 190px) scale(0.95);
+}
+[data-screen='home'] #bubble {
+  left: 330px;
+  top: 150px;
 }

@@ -40,7 +40,7 @@ Owner(s): tech-lead, ux-pip     Size: M
 ```
 
 ```
-ID: ST-004   Status: approved
+ID: ST-004   Status: in review
 As a 4–5 yr old, I want big piano keys on screen that light up when I tap them so that I see and hear each note.
 - Given the configured keyboard (default C2–C7), then the screen shows a window of about 1.5 octaves around the notes in use, keys ≥ 60px wide, with a mini-map of the whole keyboard.
 - Given middle C is visible, then it has a small star.

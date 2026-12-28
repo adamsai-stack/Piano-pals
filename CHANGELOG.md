@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The on-screen piano (ST-004): about 1.5 octaves of big keys (60 px or more on any iPad) with letters and a star on middle C, a mini-map of the whole 61-key keyboard (tap it to move), and several fingers at once. For now it sits on the home screen under Pip, and after Pip's hello the star key (middle C) glows so there's always something to tap.
+- Fix: changing which key glows no longer drops a key that a finger is holding.
+- Tests: a full first-session walk-through with real touch taps at iPad size checks that every step has a next thing to tap.
+
 - 0.1.0: the real app starts here (ST-003). The home page is now the Soft Clay start screen: one big yellow egg unlocks sound, a C–E–G chime plays and Pip says hello ("Hello again!" on a return visit). If iPadOS pauses the sound, sleepy Pip and one tap bring it back. Fredoka font bundled. The Phase 0 checks stay at `/phase0/`.
 
 - Mic tests without a piano: real recorded piano notes in six simulated rooms, and a browser test that feeds a recorded Hot Cross Buns in as the microphone.
