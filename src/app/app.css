@@ -211,6 +211,9 @@ button:focus-visible {
 #pip[data-pose='cheer'] .pip-body {
   animation: hop 0.55s ease-out;
 }
+#pip[data-pose='hop'] .pip-body {
+  animation: hop 0.55s ease-out 3;
+}
 @keyframes bob {
   50% {
     transform: translateY(-6px);

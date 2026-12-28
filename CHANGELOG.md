@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pip's moods (ST-005): idle, talking, cheering, hopping, thinking and sleepy. She hops three times for her first note; the ear button repeats her line; she never says the same line twice in a row.
+
 - Pip's hello now tells her what to do ("Tap the star to play!") instead of asking a question she can't answer out loud.
 
 - The on-screen piano (ST-004): about 1.5 octaves of big keys (60 px or more on any iPad) with letters and a star on middle C, a mini-map of the whole 61-key keyboard (tap it to move), and several fingers at once. For now it sits on the home screen under Pip, and after Pip's hello the star key (middle C) glows so there's always something to tap.

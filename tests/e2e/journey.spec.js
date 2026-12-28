@@ -37,6 +37,12 @@ test("first session: egg, Pip's hello, a glowing key, play, play more", async ({
   await tapCenter(page, next);
   await expect.poll(played).toEqual([60, 64, 67, 60]);
   await expect(next).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.__pianoPals.pose)).toBe('hop'); // Pip hops for her first note
+
+  // The ear button says Pip's line again (for a child who didn't catch it).
+  const saidBefore = (await page.evaluate(() => window.__pianoPals.voice.said)).length;
+  await tapCenter(page, page.locator('#ear'));
+  await expect.poll(async () => (await page.evaluate(() => window.__pianoPals.voice.said)).length).toBe(saidBefore + 1);
 
   // 5. Free play: any key she taps sounds, and tapping Pip repeats a hello.
   for (const m of [62, 64, 65, 67]) await tapCenter(page, page.locator(`#home-kb .key[data-midi="${m}"]`));
