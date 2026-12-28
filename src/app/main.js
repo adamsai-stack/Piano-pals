@@ -8,8 +8,10 @@ import { createScript } from '../voice/script.js';
 import { openStore } from '../state/idb.js';
 import { pipSVG } from '../ui/pip.js';
 import { createKeyboard } from '../ui/keyboard.js';
+import { createLessonUI } from './lesson-ui.js';
+import { toMidi } from '../audio/notes.js';
 import { meadowSVG } from '../ui/scene.js';
-import { painter, PALETTE } from '../ui/clay.js';
+import { painter, PALETTE, star } from '../ui/clay.js';
 import { VERSION } from '../version.js';
 
 const flags = readFlags();
@@ -111,30 +113,145 @@ $('start').addEventListener('click', async () => {
   store.set('visits', visits + 1);
   await new Promise((r) => setTimeout(r, flags.noAnim ? 0 : 450));
   await say('hello', { variant: visits ? 1 : 0 }); // "Hello again!" only for a returning player
-  show('home', { keepBubble: true });
-  keyboard.glow([60]); // always a next step: the star key glows until she plays
+  show('home', { keepBubble: true }); // the golden Play star bounces: always one next step
 });
 
-// Home is a placeholder until ST-016: Pip waits above the piano and chirps when tapped; every key plays.
-let cheered = false;
-const keyboard = createKeyboard($('home-kb'), {
+// ---------- the piano: one keyboard, shared by home (free play) and lessons ----------
+let hopped = false;
+const keyboard = createKeyboard($('kb'), {
   onKey: (midi) => {
-    keyboard.glow([]); // the screen answers her finger first, even if sound has a problem
     try {
-      audio.play(midi);
+      audio.play(midi); // sound first: she hears her own note
     } catch (e) {
       console.warn('play failed', e);
     }
-    if (!cheered) {
-      cheered = true;
+    if (lessonUI.active) return lessonUI.input(midi);
+    if (!hopped) {
+      hopped = true;
       pose('hop'); // three happy hops for her first note
       setTimeout(() => pose('idle'), 1700);
     }
   },
   labels: 'letters',
 });
-keyboard.show([60, 64, 67]); // around middle C until lessons choose their notes
-pipEl.addEventListener('click', () => screen === 'home' && say('hello', { variant: 2 }));
+const HOME_NOTES = [60, 64, 67];
+keyboard.show(HOME_NOTES);
+pipEl.addEventListener('click', () => (screen === 'home' || screen === 'lesson') && say('hello', { variant: 2 }));
+
+// ---------- lessons (ST-006 to ST-009) and progress (ST-012) ----------
+const content = Promise.all([
+  fetch('data/lessons.json').then((r) => r.json()),
+  fetch('data/songs.json').then((r) => r.json()),
+]).then(([l, s]) => ({ lessons: l.lessons, songs: new Map(s.songs.map((x) => [x.id, x])) }));
+const emptyProgress = () => ({ schemaVersion: 1, lessons: {}, resume: null });
+async function loadProgress() {
+  try {
+    const p = await store.get('progress');
+    return p?.schemaVersion === 1 ? p : emptyProgress();
+  } catch {
+    return emptyProgress(); // storage unavailable: still works for this session
+  }
+}
+async function saveProgress(p) {
+  try {
+    await store.set('progress', p);
+  } catch (e) {
+    console.warn('progress not saved', e);
+  }
+}
+/** The first lesson she hasn't passed (or the last one, once she has passed them all). */
+const nextLesson = (lessons, p) => lessons.find((l) => !p.lessons[l.id]?.passed) ?? lessons.at(-1);
+/** The keys a lesson uses, so the keyboard shows the right part. */
+function lessonNotes(l, songs) {
+  const out = [];
+  const add = (t) => {
+    if (!t) return;
+    if (t.midi != null) out.push(t.midi);
+    else if (t.side) out.push(60);
+    else if (t.group) out.push(t.group === 'bunny' ? 61 : 66);
+    else if (t.pc) out.push(...t.pc.map((pc) => toMidi(`${pc}4`)));
+  };
+  for (const ph of l.phases) {
+    (ph.targets ?? []).forEach(add);
+    add(ph.target);
+    (ph.patterns ?? []).flat().forEach(add);
+    if (ph.song) out.push(...(songs.get(ph.song)?.notes ?? []).map(([n]) => toMidi(n)));
+  }
+  return out.length ? out : [60];
+}
+
+const lessonUI = createLessonUI({
+  keyboard,
+  audio,
+  say,
+  pose,
+  songs: (id) => songsById?.get(id),
+  dots: $('dots'),
+  next: $('next'),
+  onFinish: async (summary) => {
+    const p = await loadProgress();
+    const before = p.lessons[summary.lessonId];
+    // Replaying never loses stars or re-locks anything.
+    p.lessons[summary.lessonId] = {
+      passed: !!(summary.passed || before?.passed),
+      stars: Math.max(summary.stars ?? 0, before?.stars ?? 0),
+    };
+    p.resume = null;
+    await saveProgress(p);
+    goHome();
+    reward(summary.stars ?? 0);
+  },
+});
+let songsById = null;
+
+async function startLesson() {
+  const { lessons, songs } = await content;
+  songsById = songs;
+  const p = await loadProgress();
+  const l = p.resume
+    ? (lessons.find((x) => x.id === p.resume.lessonId) ?? nextLesson(lessons, p))
+    : nextLesson(lessons, p);
+  show('lesson');
+  keyboard.setLabels('letters');
+  keyboard.show(lessonNotes(l, songs));
+  const w = keyboard.window;
+  lessonUI.start(l, { resume: p.resume, range: { low: w.lo, high: w.hi }, seed: flags.test ? 7 : undefined });
+}
+function goHome() {
+  show('home');
+  keyboard.glow([]);
+  keyboard.setLabels('letters');
+  keyboard.show(HOME_NOTES);
+}
+/** Stars for a finished lesson: they pop up over the meadow, and Pip hops. */
+function reward(n) {
+  const el = $('reward');
+  el.innerHTML = Array.from(
+    { length: 3 },
+    (_, i) =>
+      `<svg viewBox="-30 -30 60 60" class="${i < n ? 'won' : 'empty'}" aria-hidden="true">${star(0, 0, 26, i < n ? '#F2B53A' : '#D8CDB8')}</svg>`,
+  ).join('');
+  el.dataset.stars = String(n);
+  el.hidden = false;
+  pose('hop');
+  [72, 76, 79, 84].forEach((m, i) => setTimeout(() => audio.play(m, { velocity: 0.5 }), i * 140));
+  setTimeout(() => {
+    el.hidden = true;
+    pose('idle');
+  }, 3200);
+}
+$('play').addEventListener('click', () => startLesson());
+$('next').addEventListener('click', () => lessonUI.next());
+$('close').addEventListener('click', async () => {
+  const state = lessonUI.close();
+  const p = await loadProgress();
+  p.resume = state; // she comes back to this part next time
+  await saveProgress(p);
+  goHome();
+});
+
+// The egg appears only now that it answers a tap (on a slow iPad, an egg that ignores her is a dead end).
+$('start').hidden = false;
 
 // ---------- "Sound took a nap": iPadOS paused our audio ----------
 function checkSound() {
@@ -179,4 +296,6 @@ if (flags.test)
       return started;
     },
     keyboard,
+    lesson: lessonUI,
+    progress: loadProgress,
   };

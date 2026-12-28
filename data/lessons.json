@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "lessons": [
+    {
+      "id": "high-and-low",
+      "number": 1,
+      "world": 1,
+      "title": "High and low",
+      "newIdea": "Right is high, left is low",
+      "pass": { "find": "band" },
+      "phases": [
+        {
+          "type": "find",
+          "targets": [{ "side": "high" }, { "side": "low" }],
+          "prompt": "highlow.prompt",
+          "missLine": "highlow.miss",
+          "hints": ["glow", "label"]
+        },
+        {
+          "type": "echo",
+          "patterns": [
+            [{ "side": "high" }, { "side": "low" }],
+            [{ "side": "low" }, { "side": "high" }],
+            [{ "side": "high" }, { "side": "low" }, { "side": "high" }]
+          ]
+        },
+        { "type": "celebrate" }
+      ]
+    },
+    {
+      "id": "bunny-ears",
+      "number": 2,
+      "world": 1,
+      "title": "Bunny ears",
+      "newIdea": "Groups of two black keys",
+      "pass": { "find": "band", "echo": 2 },
+      "phases": [
+        { "type": "warmup", "count": 2 },
+        { "type": "meet", "target": { "group": "bunny" }, "story": "story.bunny" },
+        { "type": "find", "targets": [{ "group": "bunny" }], "prompt": "find.bunny" },
+        {
+          "type": "echo",
+          "patterns": [
+            [{ "group": "bunny" }, { "group": "bunny" }],
+            [{ "side": "low" }, { "group": "bunny" }],
+            [{ "group": "bunny" }, { "side": "high" }]
+          ]
+        },
+        { "type": "celebrate" }
+      ]
+    },
+    {
+      "id": "meet-c",
+      "number": 6,
+      "world": 2,
+      "title": "Meet C",
+      "newIdea": "C is the cat, left of the bunny ears",
+      "pass": { "find": "band", "echo": 2 },
+      "phases": [
+        { "type": "warmup", "count": 2 },
+        { "type": "meet", "target": { "pc": ["C"] }, "story": "story.c" },
+        { "type": "find", "targets": [{ "pc": ["C"] }] },
+        {
+          "type": "echo",
+          "patterns": [
+            [{ "pc": ["C"] }, { "pc": ["C"] }],
+            [{ "pc": ["C"] }, { "pc": ["C"] }, { "pc": ["C"] }],
+            [{ "pc": ["C"] }, { "group": "bunny" }]
+          ]
+        },
+        { "type": "celebrate" }
+      ]
+    },
+    {
+      "id": "meet-d",
+      "number": 7,
+      "world": 2,
+      "title": "Meet D",
+      "newIdea": "D is the dog, between the bunny ears",
+      "pass": { "find": "band", "echo": 2 },
+      "phases": [
+        { "type": "warmup", "count": 2 },
+        { "type": "meet", "target": { "pc": ["D"] }, "story": "story.d" },
+        { "type": "find", "targets": [{ "pc": ["D"] }, { "pc": ["C"] }] },
+        {
+          "type": "together",
+          "patterns": [
+            [{ "pc": ["C"] }, { "pc": ["D"] }],
+            [{ "pc": ["D"] }, { "pc": ["C"] }],
+            [{ "pc": ["C"] }, { "pc": ["D"] }, { "pc": ["C"] }]
+          ]
+        },
+        { "type": "echo", "targets": [{ "pc": ["C"] }, { "pc": ["D"] }], "rounds": 3 },
+        { "type": "celebrate" }
+      ]
+    },
+    {
+      "id": "meet-e",
+      "number": 8,
+      "world": 2,
+      "title": "Meet E",
+      "newIdea": "E is the elephant, right of the bunny ears",
+      "pass": { "find": "band", "song": 1 },
+      "phases": [
+        { "type": "warmup", "count": 2 },
+        { "type": "meet", "target": { "pc": ["E"] }, "story": "story.e" },
+        { "type": "find", "targets": [{ "pc": ["E"] }, { "pc": ["D"] }, { "pc": ["C"] }] },
+        { "type": "together", "patterns": [[{ "pc": ["E"] }, { "pc": ["D"] }, { "pc": ["C"] }]] },
+        { "type": "echo", "targets": [{ "pc": ["C"] }, { "pc": ["D"] }, { "pc": ["E"] }], "rounds": 3 },
+        { "type": "song", "song": "hot-cross-buns", "demoFirst": true },
+        { "type": "celebrate" }
+      ]
+    }
+  ]
+}
