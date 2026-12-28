@@ -606,3 +606,46 @@ button:focus-visible {
 [hidden] {
   display: none !important;
 }
+
+/* Pip is listening to the real piano (D-019): an ear that breathes. */
+#listen {
+  position: absolute;
+  right: 36px;
+  top: 28px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 6px 0 #0000001f;
+  display: grid;
+  place-items: center;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+#listen svg {
+  width: 44px;
+  height: 44px;
+}
+#listen .ear-fill {
+  fill: none;
+  stroke: var(--sun-edge);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#listen .ear-line {
+  fill: none;
+  stroke: var(--sun-edge);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+[data-screen='start'] #listen {
+  display: none;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.08);
+  }
+}
+#listen.busy {
+  opacity: 0.35;
+  animation: none;
+}

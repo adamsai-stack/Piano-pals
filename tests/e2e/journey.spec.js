@@ -8,11 +8,11 @@ const tapCenter = async (page, locator) => {
   const b = await locator.boundingBox();
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
 };
-const app = (page, fn) => page.evaluate(fn);
+const app = (page, fn, arg) => page.evaluate(fn, arg);
 const said = (page) => app(page, () => window.__pianoPals.voice.said.slice());
 
-async function firstTap(page) {
-  await page.goto('/?testmode=1');
+async function firstTap(page, query = '') {
+  await page.goto(`/?testmode=1${query}`);
   const egg = page.getByRole('button', { name: 'Tap to play' });
   await expect(egg).toBeVisible();
   await tapCenter(page, egg);
@@ -24,7 +24,13 @@ async function firstTap(page) {
  * nothing glows, have a go (the leftmost key). Fails if the screen ever leaves her with nothing to
  * do for more than 8 seconds while Pip isn't busy.
  */
-async function playLesson(page, { maxMs = 90_000 } = {}) {
+async function playLesson(page, { maxMs = 90_000, via = 'touch' } = {}) {
+  // 'piano': she plays her real piano and the (test) mic hears it; 'touch': she taps the screen.
+  const press = async (key) => {
+    if (via === 'touch') return tapCenter(page, key);
+    const midi = Number(await key.getAttribute('data-midi'));
+    await app(page, (m) => window.__pianoPals.mic.hear(m), midi);
+  };
   const start = Date.now();
   let stuckSince = null;
   let taps = 0;
@@ -40,12 +46,12 @@ async function playLesson(page, { maxMs = 90_000 } = {}) {
     if (await next.isVisible()) {
       await tapCenter(page, next);
     } else if (s.waiting === 'input' && (await glow.count())) {
-      await tapCenter(page, glow.first());
+      await press(glow.first());
     } else if (s.waiting === 'input' && s.target?.side) {
       // She has learnt high and low: right side for high, left side for low.
-      await tapCenter(page, page.locator('#kb .key.w').nth(s.target.side === 'high' ? -1 : 0));
+      await press(page.locator('#kb .key.w').nth(s.target.side === 'high' ? -1 : 0));
     } else if (s.waiting === 'input') {
-      await tapCenter(page, page.locator('#kb .key.w').first()); // a guess
+      await press(page.locator('#kb .key.w').first()); // a guess
     } else {
       // Pip is talking or playing: nothing to tap yet, and that's fine for a little while.
       stuckSince ??= Date.now();
@@ -88,15 +94,20 @@ test("first session: egg, Pip's hello, the Play star, a whole lesson, stars", as
   await tapCenter(page, page.locator('#ear'));
   await expect.poll(async () => (await said(page)).length).toBe(before + 1);
 
-  // 5. Play: Lesson 1 (high and low) from start to finish, the way she would.
+  // 5. Play: the iPad starts listening to her real piano, and Pip tells her so.
   await tapCenter(page, play);
   await expect.poll(() => app(page, () => window.__pianoPals.screen)).toBe('lesson');
+  await expect(page.locator('#listen')).toBeVisible();
+  await expect.poll(() => said(page)).toEqual(expect.arrayContaining([expect.stringMatching(/^listen\.start/)]));
+  expect((await app(page, () => window.__pianoPals.mic.candidates)).length).toBeGreaterThan(10);
+
+  // 6. Lesson 1 (high and low) from start to finish, played on her real piano.
   await expect(page.locator('#dots .dot')).toHaveCount(3);
   await expect.poll(() => said(page)).toEqual(expect.arrayContaining([expect.stringMatching(/^highlow\.prompt/)]));
-  const taps = await playLesson(page);
+  const taps = await playLesson(page, { via: 'piano' });
   expect(taps).toBeGreaterThan(5);
 
-  // 6. Back home with stars, and Lesson 1 is saved as passed.
+  // 7. Back home with stars, and Lesson 1 is saved as passed.
   await expect(page.locator('#reward')).toBeVisible();
   const p = await app(page, () => window.__pianoPals.progress());
   expect(p.lessons['high-and-low'].passed).toBe(true);
@@ -104,12 +115,16 @@ test("first session: egg, Pip's hello, the Play star, a whole lesson, stars", as
   expect(errors).toEqual([]);
 });
 
-test('closing mid-lesson comes back to the same part, and the next Play opens the next lesson', async ({ page }) => {
+test('mic refused: she taps the screen instead; closing mid-lesson resumes; next Play opens the next lesson', async ({
+  page,
+}) => {
   test.setTimeout(150_000);
-  await firstTap(page);
+  await firstTap(page, '&mic=deny');
   const play = page.getByRole('button', { name: 'Play', exact: true });
   await tapCenter(page, play);
   await expect.poll(() => app(page, () => window.__pianoPals.lesson.waiting)).toBe('input');
+  await expect(page.locator('#listen')).toBeHidden();
+  expect(await said(page)).toEqual(expect.arrayContaining([expect.stringMatching(/^listen\.screen/)]));
 
   // Close: home again, her place kept.
   await tapCenter(page, page.getByRole('button', { name: 'Close' }));
@@ -141,7 +156,18 @@ test('the real app (real sound) gets from hello into a lesson with no errors', a
   const play = page.getByRole('button', { name: 'Play', exact: true });
   await expect(play).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(600); // a child's pause after Pip's hello
+
+  // A key on screen makes real sound (measured at the speakers' input).
+  await page.evaluate(() => {
+    window.__meter = new window.Tone.Meter({ normalRange: true });
+    window.Tone.getDestination().connect(window.__meter);
+  });
+  await tapCenter(page, page.locator('#kb .key[data-midi="60"]'));
+  await expect.poll(() => page.evaluate(() => window.__meter.getValue()), { timeout: 5_000 }).toBeGreaterThan(0.001);
+
   await tapCenter(page, play);
+  // Pip says she's listening to the real piano, or (no mic in this browser) to tap the screen.
+  await expect(page.locator('#bubble')).toContainText(/listening|screen/, { timeout: 15_000 });
   await expect(page.locator('#dots .dot')).toHaveCount(3, { timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'Close' })).toBeVisible();
   // The first part (find high or low) glows a key to tap.

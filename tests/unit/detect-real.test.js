@@ -37,7 +37,7 @@ function run(room) {
       continue;
     }
     const start = Math.max(0, at - 480);
-    const { midi } = detectPitch(x.slice(start, start + WIN), SR, candidateSet([m], { spread: 7 }));
+    const { midi } = detectPitch(x.slice(start, start + WIN), SR, candidateSet([m], { spread: 13 })); // both octaves on offer, as in a lesson;
     if (midi === m) hits++;
     else if (midi !== null) {
       wrong++;

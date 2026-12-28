@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **She plays her real piano (D-019, ST-019).** On the first Play the iPad asks for the mic; Pip says "Play on your real piano. I'm listening!" and an ear shows she is listening (dimmed while Pip talks or plays). Keys she plays light up on screen and count in the lesson. If the mic is refused, Pip says to tap the screen and lessons work by touch.
+- Detection: a lower octave now wins at ≥5% of the winner's fundamental (D-020), so low notes are no longer heard an octave up. The real-piano test now offers both octaves, as in a lesson.
+- Tests: a recorded piano in a simulated living room is fed in as the mic during Lesson 1, and the real app must light the keys it hears; a tapped key must make real sound at the speakers; the journey test plays a lesson by "real piano" and another with the mic refused.
+
 - **Lessons (ST-006 to ST-009, ST-012).** A golden Play star on the home screen opens her next lesson. Lessons run from `data/lessons.json` with progress dots, "Find it!" rounds whose hints fade, echo rounds where she copies Pip, song mode, and a big "keep going" button between parts. Closing saves her place; finishing saves stars (replays never lose any) and the next Play opens the next lesson.
 - Pip demonstrates high and low on keys that are on screen, so the lights show.
 - Fix: the yellow start egg only appears once it responds, so an early tap on a slow iPad is never ignored.

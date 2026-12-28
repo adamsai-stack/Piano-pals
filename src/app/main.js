@@ -1,8 +1,10 @@
 // Piano Pals app shell (ST-003): one big button unlocks sound and Pip says hello. If iPadOS pauses
 // the sound later (a call, another app, the screen locking), a "tap to continue" screen brings it back.
 import { readFlags, createClock, pickRandom } from './flags.js';
-import { createFakeAudio, createFakeVoice } from './fakes.js';
-import { createSynth, setAudioSession } from '../audio/synth.js';
+import { createFakeAudio, createFakeVoice, createFakeMic } from './fakes.js';
+import { createSynth, setAudioSession, restartContext } from '../audio/synth.js';
+import { createMic } from '../audio/mic.js';
+import { candidateSet } from '../audio/detect/pitch.js';
 import { createClipVoice } from '../audio/voice.js';
 import { createScript } from '../voice/script.js';
 import { openStore } from '../state/idb.js';
@@ -25,6 +27,10 @@ const audio = flags.test ? createFakeAudio() : createSynth({ samplesUrl: 'assets
 const ctx = audio.context;
 const voice = flags.test ? createFakeVoice() : createClipVoice(ctx, { base: 'assets/voice/' });
 const store = openStore();
+// The real piano is how she plays (D-019): the iPad listens, ignoring its own sounds and Pip's voice.
+const mic = flags.test
+  ? createFakeMic({ deny: flags.micDeny })
+  : createMic(ctx, { isSelfSounding: () => audio.isSounding(300) || voice.speaking });
 let script = null;
 const ready = fetch('data/script.json')
   .then((r) => r.json())
@@ -121,19 +127,60 @@ let hopped = false;
 const keyboard = createKeyboard($('kb'), {
   onKey: (midi) => {
     try {
-      audio.play(midi); // sound first: she hears her own note
+      audio.play(midi); // a screen key makes the sound itself
     } catch (e) {
       console.warn('play failed', e);
     }
-    if (lessonUI.active) return lessonUI.input(midi);
-    if (!hopped) {
-      hopped = true;
-      pose('hop'); // three happy hops for her first note
-      setTimeout(() => pose('idle'), 1700);
-    }
+    heard(midi);
   },
   labels: 'letters',
 });
+/** She played a key: on the screen, or on her real piano (the mic). */
+function heard(midi) {
+  if (lessonUI.active) return lessonUI.input(midi);
+  if (!hopped) {
+    hopped = true;
+    pose('hop'); // three happy hops for her first note
+    setTimeout(() => pose('idle'), 1700);
+  }
+}
+mic.on('note', (n) => {
+  if (n.midi == null) return;
+  keyboard.flash(n.midi, 450); // show her which key Pip heard
+  heard(n.midi);
+});
+/** Listen for the keys on screen and a couple either side (the detector only weighs these). */
+function listenTo(w) {
+  mic.setCandidates(
+    candidateSet(
+      Array.from({ length: w.hi - w.lo + 1 }, (_, i) => w.lo + i),
+      { spread: 3 },
+    ),
+  );
+}
+/** Turn on the mic (from a tap: iPadOS asks permission the first time). False if it can't. */
+async function startListening() {
+  if (mic.running) return true;
+  try {
+    restarting = true; // the sound engine restarts below; that's not an interruption
+    setAudioSession('play-and-record'); // D-010
+    await mic.start();
+    await restartContext(ctx); // switching session can leave WebKit silent until a restart (Phase 0 check 6)
+    $('listen').hidden = false;
+    return true;
+  } catch (e) {
+    console.warn('mic not available', e);
+    setAudioSession('playback');
+    return false;
+  } finally {
+    restarting = false;
+  }
+}
+// The ear dims while Pip talks or plays (the mic ignores that time) and brightens when it listens.
+(function earLoop() {
+  $('listen').classList.toggle('busy', mic.running && (audio.isSounding(300) || voice.speaking));
+  requestAnimationFrame(earLoop);
+})();
 const HOME_NOTES = [60, 64, 67];
 keyboard.show(HOME_NOTES);
 pipEl.addEventListener('click', () => (screen === 'home' || screen === 'lesson') && say('hello', { variant: 2 }));
@@ -203,6 +250,7 @@ const lessonUI = createLessonUI({
   },
 });
 let songsById = null;
+let micTried = false;
 
 async function startLesson() {
   const { lessons, songs } = await content;
@@ -215,6 +263,11 @@ async function startLesson() {
   keyboard.setLabels('letters');
   keyboard.show(lessonNotes(l, songs));
   const w = keyboard.window;
+  listenTo(w);
+  const firstTime = !mic.running && !micTried;
+  micTried = true;
+  const listening = await startListening();
+  if (firstTime) await say(listening ? 'listen.start' : 'listen.screen');
   lessonUI.start(l, { resume: p.resume, range: { low: w.lo, high: w.hi }, seed: flags.test ? 7 : undefined });
 }
 function goHome() {
@@ -222,6 +275,7 @@ function goHome() {
   keyboard.glow([]);
   keyboard.setLabels('letters');
   keyboard.show(HOME_NOTES);
+  listenTo(keyboard.window);
 }
 /** Stars for a finished lesson: they pop up over the meadow, and Pip hops. */
 function reward(n) {
@@ -297,5 +351,6 @@ if (flags.test)
     },
     keyboard,
     lesson: lessonUI,
+    mic,
     progress: loadProgress,
   };
