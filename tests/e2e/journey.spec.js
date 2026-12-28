@@ -66,7 +66,25 @@ test('the real app (real sound, offline copy) gets past hello to the glowing key
     };
   });
   console.log('before the key tap:', JSON.stringify(at), 'errors:', JSON.stringify(errors));
+  await page.evaluate(() => {
+    window.__events = [];
+    for (const t of ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'click'])
+      document.addEventListener(
+        t,
+        (e) => window.__events.push(`${t}:${e.target.className?.baseVal ?? e.target.className}`),
+        true,
+      );
+  });
   await tapCenter(page, page.locator('#home-kb .key.glow'));
+  await page.waitForTimeout(300);
+  console.log(
+    'during the key tap:',
+    JSON.stringify(await page.evaluate(() => window.__events)),
+    'glowing now:',
+    await page.locator('#home-kb .key.glow').count(),
+    'errors:',
+    JSON.stringify(errors),
+  );
   await expect(page.locator('#home-kb .key.glow')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
