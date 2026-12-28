@@ -1,6 +1,6 @@
 // Offline cache. Bump CACHE_VERSION with src/version.js on every release:
 // a changed sw.js is how the iPad learns a new version exists.
-const CACHE_VERSION = '0.1.0';
+const CACHE_VERSION = '0.1.1';
 const CACHE = `piano-pals-${CACHE_VERSION}`;
 const SAMPLES = [];
 for (let o = 2; o <= 6; o++)
@@ -43,8 +43,16 @@ const FILES = [
   ...SAMPLES,
 ];
 
+// A new version takes over at once instead of waiting until every window is closed (on an iPad
+// Home Screen app that can be days). Lessons in progress are not interrupted: pages only change
+// on their next load.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(FILES))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -58,10 +66,25 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Cache first (instant, works offline); fall back to the network and keep a copy.
+// Pages: network first, so opening the app online always gets the newest version; the saved copy
+// is the offline fallback. Everything else: cache first (instant, works offline).
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))),
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(
       (hit) =>
