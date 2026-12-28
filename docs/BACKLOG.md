@@ -178,3 +178,13 @@ As a 4–5 yr old, I want a stage where I can play anything and Pip dances so th
 - Given the mic setting (when mic mode ships), then playing the real piano makes Pip dance too.
 Owner(s): ux-pip, tech-lead     Size: S
 ```
+
+```
+ID: ST-019   Status: done (approved by Adam in chat, 28 Dec 2026: "the purpose is to play a real piano")
+As a 4–5 yr old, I want to play my real piano and have Pip hear me so that I learn the instrument, not the screen.
+- Given the first Play, then the iPad asks once for the mic, Pip says she's listening, and an ear shows she is.
+- When she plays a key on her piano, then that key lights on screen and counts in the lesson, like a tap.
+- Given Pip is talking or playing, then the mic ignores that sound, and the ear dims so she knows to wait.
+- Given the mic is refused or missing, then Pip says to tap the screen, and lessons work by touch.
+Owner(s): tech-lead, ux-pip     Size: M
+```

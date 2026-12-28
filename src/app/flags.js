@@ -8,6 +8,7 @@ export function readFlags(search = globalThis.location?.search ?? '') {
     test,
     noAnim: test || q.has('noanim'),
     noSw: test || q.has('nosw'),
+    micDeny: test && q.get('mic') === 'deny', // test mode: act as if the mic was refused
   };
 }
 

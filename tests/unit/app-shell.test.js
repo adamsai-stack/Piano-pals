@@ -7,8 +7,9 @@ import { createScript } from '../../src/voice/script.js';
 
 describe('flags (ST-003)', () => {
   it('test mode turns off animations and the service worker', () => {
-    expect(readFlags('?testmode=1')).toEqual({ test: true, noAnim: true, noSw: true });
-    expect(readFlags('')).toEqual({ test: false, noAnim: false, noSw: false });
+    expect(readFlags('?testmode=1')).toEqual({ test: true, noAnim: true, noSw: true, micDeny: false });
+    expect(readFlags('?testmode=1&mic=deny').micDeny).toBe(true);
+    expect(readFlags('')).toEqual({ test: false, noAnim: false, noSw: false, micDeny: false });
     expect(readFlags('?nosw').noSw).toBe(true);
   });
   it('test mode randomness and clock are fixed', () => {
@@ -64,5 +65,13 @@ describe('line picker variant', () => {
     expect(s.line('hello', { variant: 1 }).text).toBe('b');
     expect(s.line('hello', { variant: 1 }).clip).toBe('hello.1');
     expect(s.line('hello', { variant: 9 }).text).not.toBe(undefined);
+  });
+});
+
+describe('offline file list', () => {
+  it('has no duplicates (the browser refuses to install a list with any)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const files = [...readFileSync('sw.js', 'utf8').matchAll(/^\s+'([^']+)',$/gm)].map((m) => m[1]);
+    expect(files.filter((f, i) => files.indexOf(f) !== i)).toEqual([]);
   });
 });

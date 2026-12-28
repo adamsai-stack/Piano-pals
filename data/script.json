@@ -185,6 +185,16 @@
       "You did it! What a song!"
     ],
     "celebrate": ["Hooray! You did it! Tap a star!", "Woo-hoo! Pip is so proud of you!", "Yay! What great playing!"],
-    "turnUp": ["Can you hear me? Turn me up!", "Hello? Turn up the sound!", "Make me louder, please!"]
+    "turnUp": ["Can you hear me? Turn me up!", "Hello? Turn up the sound!", "Make me louder, please!"],
+    "listen.start": [
+      "Play on your real piano. I'm listening!",
+      "Use your real piano. I'm listening!",
+      "Your turn on the real piano. I'm listening!"
+    ],
+    "listen.screen": [
+      "Tap the piano on the screen!",
+      "Tap the keys on the screen!",
+      "Let's tap the piano on the screen!"
+    ]
   }
 }

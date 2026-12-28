@@ -29,7 +29,7 @@ function scoreKey(samples, sampleRate, midi, win, profile) {
  * @param {number[]} candidates  MIDI numbers to consider (about 12-15 keys)
  * @param {object} [opts]
  * @param {number} [opts.clearRatio=1.6] winner must beat the runner-up by this factor
- * @param {number} [opts.octaveFundamental=0.15] a lower octave wins only if its own
+ * @param {number} [opts.octaveFundamental=0.05] a lower octave wins only if its own
  *   fundamental has at least this share of the winner's fundamental power
  * @param {Record<number,object>} [opts.profiles] per-key calibration profiles
  * @returns {{ midi: number|null, scores: {midi:number, score:number, fundamental:number}[] }}
@@ -38,7 +38,7 @@ export function detectPitch(
   samples,
   sampleRate,
   candidates,
-  { clearRatio = 1.6, octaveFundamental = 0.15, profiles = {} } = {},
+  { clearRatio = 1.6, octaveFundamental = 0.05, profiles = {} } = {},
 ) {
   const win = hann(samples.length);
   const scores = candidates

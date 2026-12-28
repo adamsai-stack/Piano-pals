@@ -48,3 +48,38 @@ export function createFakeVoice() {
     },
   };
 }
+
+/** A stand-in microphone: tests "play the real piano" with hear(midi). `deny` acts like a refused mic. */
+export function createFakeMic({ deny = false } = {}) {
+  const handlers = new Set();
+  let running = false;
+  let candidates = [];
+  return {
+    fake: true,
+    get running() {
+      return running;
+    },
+    get candidates() {
+      return candidates;
+    },
+    async start() {
+      if (deny) throw Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' });
+      running = true;
+    },
+    stop() {
+      running = false;
+    },
+    setCandidates(list) {
+      candidates = list;
+    },
+    on(kind, fn) {
+      if (kind !== 'note') return () => {};
+      handlers.add(fn);
+      return () => handlers.delete(fn);
+    },
+    /** She plays a key on her real piano. */
+    hear(midi) {
+      if (running) handlers.forEach((h) => h({ midi, at: performance.now() }));
+    },
+  };
+}
