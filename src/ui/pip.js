@@ -1,7 +1,7 @@
-// Pip, the yellow songbird (D-012), drawn in Soft Clay (D-015). Poses: idle, talk, cheer, think, sleep.
+// Pip, the yellow songbird (D-012), drawn in Soft Clay (D-015). Poses: idle, talk, cheer, hop, think, sleep.
 import { painter, mix } from './clay.js';
 
-export const POSES = ['idle', 'talk', 'cheer', 'think', 'sleep'];
+export const POSES = ['idle', 'talk', 'cheer', 'hop', 'think', 'sleep'];
 const C = {
   body: '#F7C843',
   hi: '#FFE07A',
@@ -23,7 +23,7 @@ export function pipSVG(pose = 'idle', { cap = false, contact = '#5E7F57' } = {})
   const r = painter(`pip${uid++}`);
   const body = { fill: C.body, shade: C.shade, hi: C.hi };
   const wing = { fill: C.shade, shade: C.edge };
-  const happy = pose === 'cheer';
+  const happy = pose === 'cheer' || pose === 'hop';
   const sleep = pose === 'sleep';
   const think = pose === 'think';
   const talk = pose === 'talk' || happy;

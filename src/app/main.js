@@ -127,8 +127,8 @@ const keyboard = createKeyboard($('home-kb'), {
     }
     if (!cheered) {
       cheered = true;
-      pose('cheer');
-      setTimeout(() => pose('idle'), 900);
+      pose('hop'); // three happy hops for her first note
+      setTimeout(() => pose('idle'), 1700);
     }
   },
   labels: 'letters',
@@ -169,6 +169,9 @@ if (flags.test)
     audio,
     voice,
     clock,
+    get pose() {
+      return pipEl.dataset.pose;
+    },
     get screen() {
       return screen;
     },

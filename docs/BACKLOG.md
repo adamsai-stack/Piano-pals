@@ -50,7 +50,7 @@ Owner(s): tech-lead, ux-pip     Size: M
 ```
 
 ```
-ID: ST-005   Status: approved
+ID: ST-005   Status: done
 As a 4–5 yr old, I want Pip to talk, cheer, think and hop so that she feels like a friend guiding me.
 - Given the design Adam picked, then Pip is an SVG with idle, talking, cheering, thinking, hopping and sleepy states.
 - When Pip speaks, then a speech bubble shows the line and the voice says it; the ear button says it again.
