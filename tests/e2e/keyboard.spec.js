@@ -52,3 +52,11 @@ test('tapping the mini-map moves the window', async ({ page }) => {
   expect(after.hi).toBeGreaterThan(before.hi);
   await expect(page.locator('#home-kb .key.w')).toHaveCount(11);
 });
+
+test('after hello, the star key glows so there is always a next step', async ({ page }) => {
+  await home(page);
+  const c4 = page.locator('#home-kb .key[data-midi="60"]');
+  await expect(c4).toHaveClass(/glow/);
+  await c4.dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true });
+  await expect(c4).not.toHaveClass(/glow/);
+});

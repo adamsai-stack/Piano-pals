@@ -112,10 +112,23 @@ $('start').addEventListener('click', async () => {
   await new Promise((r) => setTimeout(r, flags.noAnim ? 0 : 450));
   await say('hello', { variant: visits ? 1 : 0 }); // "Hello again!" only for a returning player
   show('home', { keepBubble: true });
+  keyboard.glow([60]); // always a next step: the star key glows until she plays
 });
 
 // Home is a placeholder until ST-016: Pip waits above the piano and chirps when tapped; every key plays.
-const keyboard = createKeyboard($('home-kb'), { onKey: (midi) => audio.play(midi), labels: 'letters' });
+let cheered = false;
+const keyboard = createKeyboard($('home-kb'), {
+  onKey: (midi) => {
+    audio.play(midi);
+    keyboard.glow([]);
+    if (!cheered) {
+      cheered = true;
+      pose('cheer');
+      setTimeout(() => pose('idle'), 900);
+    }
+  },
+  labels: 'letters',
+});
 keyboard.show([60, 64, 67]); // around middle C until lessons choose their notes
 pipEl.addEventListener('click', () => screen === 'home' && say('hello', { variant: 2 }));
 

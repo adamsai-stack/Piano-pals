@@ -59,10 +59,17 @@ export function createKeyboard(
       const { color } = labelFor(k.midi, labels);
       if (color) node.style.setProperty('--tint', color);
       node.classList.toggle('tinted', !!color);
-      node.classList.toggle('glow', marks.glow.has(k.midi));
-      node.classList.toggle('label', marks.label.has(k.midi));
     }
+    drawMarks();
     drawMini();
+  }
+  // Marks change in place, so keys under a finger stay pressed.
+  function drawMarks() {
+    for (const node of keysEl.querySelectorAll('.key')) {
+      const m = Number(node.dataset.midi);
+      node.classList.toggle('glow', marks.glow.has(m));
+      node.classList.toggle('label', marks.label.has(m));
+    }
   }
 
   const keyAt = (midi) => keysEl.querySelector(`[data-midi="${midi}"]`);
@@ -105,11 +112,11 @@ export function createKeyboard(
     },
     glow(ms) {
       marks.glow = new Set(ms);
-      drawKeys();
+      drawMarks();
     },
     label(ms) {
       marks.label = new Set(ms);
-      drawKeys();
+      drawMarks();
     },
     /** Light a key briefly (when Pip plays it). */
     flash(midi, ms = 300) {
