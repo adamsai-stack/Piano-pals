@@ -9,9 +9,9 @@
   },
   "lines": {
     "hello": [
-      "Hi friend! Ready to make music with me?",
-      "Hello again! Let's play some music!",
-      "Yay, you're here! Let's make music!"
+      "Hi friend! I'm Pip. Tap the star to play!",
+      "Hello again! Tap the star to play!",
+      "Tap any key. Let's make music!"
     ],
     "goodbye": [
       "Pip is getting sleepy. See you tomorrow!",

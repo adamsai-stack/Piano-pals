@@ -14,10 +14,11 @@ Use the agents in `.claude/agents/`:
 
 ## Ground rules
 
-- Adam is the product owner. Only he approves stories, picks design options, verifies songs and decides when a PR merges.
+- Adam is the product owner. Only he approves stories, picks design options and verifies songs.
 - Never build a story that isn't `approved` in `docs/BACKLOG.md`.
 - Don't block on Adam: when a domino needs him, move to another one and log any guess in `docs/ASSUMPTIONS.md`.
-- Never push to `main`. Merge a PR only when Adam asks for that PR in chat ("merge it"), and only with CI green (squash merge). One story per branch and PR.
+- Never push to `main`. Merge your own PR yourself once CI is green (squash merge), without asking Adam (D-018). One story per branch and PR.
+- Don't ask Adam for permission; just do the work. Ask him only for what only he can do (trying it with her, choosing between real options).
 - Conventional Commits, story ID in every PR.
 - Run `npm run lint`, `npm test`, `npm run songs:check` and `npm run e2e` before opening a PR. Read the full
   per-test list (`--reporter=list`), never just the last line.

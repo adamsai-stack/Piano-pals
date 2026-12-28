@@ -24,6 +24,7 @@ test("first session: egg, Pip's hello, a glowing key, play, play more", async ({
   await expect.poll(played).toEqual([60, 64, 67]);
   await expect.poll(() => page.evaluate(() => window.__pianoPals.voice.said)).toContain('hello.0');
   await expect(page.locator('#bubble')).toBeVisible();
+  await expect(page.locator('#bubble')).toContainText('Tap the star'); // Pip says what to do, never asks
 
   // 3. No dead end: something glows to tap, and it is on screen and big enough.
   const next = page.locator('#home-kb .key.glow');
