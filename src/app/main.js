@@ -119,8 +119,12 @@ $('start').addEventListener('click', async () => {
 let cheered = false;
 const keyboard = createKeyboard($('home-kb'), {
   onKey: (midi) => {
-    audio.play(midi);
-    keyboard.glow([]);
+    keyboard.glow([]); // the screen answers her finger first, even if sound has a problem
+    try {
+      audio.play(midi);
+    } catch (e) {
+      console.warn('play failed', e);
+    }
     if (!cheered) {
       cheered = true;
       pose('cheer');

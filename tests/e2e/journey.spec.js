@@ -55,6 +55,17 @@ test('the real app (real sound, offline copy) gets past hello to the glowing key
   await tapCenter(page, page.getByRole('button', { name: 'Tap to play' }));
   await expect(page.locator('#s-home')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#home-kb .key.glow')).toHaveCount(1, { timeout: 20_000 });
+  // What is on screen right now (printed so a CI failure says why).
+  const at = await page.evaluate(() => {
+    const k = document.querySelector('#home-kb .key.glow').getBoundingClientRect();
+    const top = document.elementFromPoint(k.x + k.width / 2, k.y + k.height / 2);
+    return {
+      screen: document.querySelector('#stage').dataset.screen,
+      gate: getComputedStyle(document.querySelector('#resume')).display,
+      underFinger: top && (top.id || top.className?.baseVal || top.className),
+    };
+  });
+  console.log('before the key tap:', JSON.stringify(at), 'errors:', JSON.stringify(errors));
   await tapCenter(page, page.locator('#home-kb .key.glow'));
   await expect(page.locator('#home-kb .key.glow')).toHaveCount(0);
   expect(errors).toEqual([]);
